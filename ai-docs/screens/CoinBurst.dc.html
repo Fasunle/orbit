@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coins added</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#22E4FF}a:hover{color:#FFFFFF}
+
+@keyframes nPulse{0%{transform:scale(.55);opacity:.85}100%{transform:scale(1.7);opacity:0}}
+@keyframes nSpin{to{transform:rotate(360deg)}}
+@keyframes nSpinBack{to{transform:rotate(-360deg)}}
+@keyframes nGlow{0%,100%{box-shadow:0 0 10px #22E4FF,0 0 26px rgba(34,228,255,.45)}50%{box-shadow:0 0 16px #D61F73,0 0 44px rgba(214,31,115,.6)}}
+@keyframes nGlowGold{0%,100%{box-shadow:0 0 12px rgba(255,200,61,.7),0 0 30px rgba(255,200,61,.35)}50%{box-shadow:0 0 22px rgba(255,200,61,.95),0 0 56px rgba(255,200,61,.5)}}
+@keyframes nFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes nShimmer{to{background-position:-200% 0}}
+@keyframes nFall{0%{transform:translateY(-80px) rotate(0);opacity:0}12%{opacity:1}100%{transform:translateY(880px) rotate(540deg);opacity:0}}
+@keyframes nFlicker{0%,19%,22%,62%,64%,100%{opacity:1;text-shadow:0 0 6px #22E4FF,0 0 18px #22E4FF,0 0 36px #6A3DF5}20%,63%{opacity:.55;text-shadow:none}}
+@keyframes nDraw{from{stroke-dashoffset:80}to{stroke-dashoffset:0}}
+@keyframes nBounce{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-6px);opacity:1}}
+@keyframes nBlink{0%,100%{opacity:1}50%{opacity:.35}}
+.nText{background:linear-gradient(90deg,#22E4FF,#B06BFF,#FF4FA3,#22E4FF);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nShimmer 4s linear infinite}
+.nFlicker{color:#E9FCFF;animation:nFlicker 5s linear infinite}
+@media (prefers-reduced-motion: reduce){*{animation:none !important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0B0A1A; color: #FFFFFF; font-family: Inter, system-ui, sans-serif; padding: 40px 20px 32px; display: flex; flex-direction: column; gap: 16px; position: relative; overflow: hidden">
+<div aria-hidden="true" style="position: absolute; width: 320px; height: 320px; border-radius: 160px; background: #6A3DF5; opacity: 0.35; filter: blur(90px); right: -120px; top: -80px"></div><div aria-hidden="true" style="position: absolute; width: 260px; height: 260px; border-radius: 130px; background: #D61F73; opacity: 0.22; filter: blur(90px); left: -110px; bottom: 60px"></div>
+
+<div aria-hidden="true" style="position: absolute; left: 175px; top: 0; animation: nFall 3.23s linear 2.27s infinite; filter: drop-shadow(0 0 6px rgba(255,200,61,.8))"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFC83D"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#8A5A00" stroke-width="1.6"/></svg></div><div aria-hidden="true" style="position: absolute; left: 47px; top: 0; animation: nFall 2.75s linear 1.97s infinite; filter: drop-shadow(0 0 6px rgba(255,200,61,.8))"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFC83D"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#8A5A00" stroke-width="1.6"/></svg></div><div aria-hidden="true" style="position: absolute; left: 269px; top: 0; animation: nFall 2.74s linear 0.52s infinite; filter: drop-shadow(0 0 6px rgba(255,200,61,.8))"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFC83D"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#8A5A00" stroke-width="1.6"/></svg></div><div aria-hidden="true" style="position: absolute; left: 45px; top: 0; animation: nFall 3.48s linear 0.58s infinite; filter: drop-shadow(0 0 6px rgba(255,200,61,.8))"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFC83D"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#8A5A00" stroke-width="1.6"/></svg></div><div aria-hidden="true" style="position: absolute; left: 299px; top: 0; animation: nFall 2.96s linear 0.3s infinite; filter: drop-shadow(0 0 6px rgba(255,200,61,.8))"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFC83D"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#8A5A00" stroke-width="1.6"/></svg></div><div aria-hidden="true" style="position: absolute; left: 305px; top: 0; animation: nFall 2.68s linear 1.41s infinite; filter: drop-shadow(0 0 6px rgba(255,200,61,.8))"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFC83D"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#8A5A00" stroke-width="1.6"/></svg></div><div aria-hidden="true" style="position: absolute; left: 33px; top: 0; animation: nFall 2.81s linear 1.34s infinite; filter: drop-shadow(0 0 6px rgba(255,200,61,.8))"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFC83D"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#8A5A00" stroke-width="1.6"/></svg></div><div aria-hidden="true" style="position: absolute; left: 83px; top: 0; animation: nFall 3.51s linear 1.3s infinite; filter: drop-shadow(0 0 6px rgba(255,200,61,.8))"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFC83D"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#8A5A00" stroke-width="1.6"/></svg></div><div aria-hidden="true" style="position: absolute; left: 62px; top: 0; animation: nFall 3.62s linear 1.4s infinite; filter: drop-shadow(0 0 6px rgba(255,200,61,.8))"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFC83D"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#8A5A00" stroke-width="1.6"/></svg></div><div aria-hidden="true" style="position: absolute; left: 59px; top: 0; animation: nFall 2.7s linear 1.31s infinite; filter: drop-shadow(0 0 6px rgba(255,200,61,.8))"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFC83D"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#8A5A00" stroke-width="1.6"/></svg></div><div aria-hidden="true" style="position: absolute; left: 326px; top: 0; animation: nFall 3.69s linear 0.49s infinite; filter: drop-shadow(0 0 6px rgba(255,200,61,.8))"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFC83D"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#8A5A00" stroke-width="1.6"/></svg></div><div aria-hidden="true" style="position: absolute; left: 170px; top: 0; animation: nFall 4.08s linear 1.12s infinite; filter: drop-shadow(0 0 6px rgba(255,200,61,.8))"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFC83D"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#8A5A00" stroke-width="1.6"/></svg></div><div aria-hidden="true" style="position: absolute; left: 163px; top: 0; animation: nFall 2.89s linear 0.6s infinite; filter: drop-shadow(0 0 6px rgba(255,200,61,.8))"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFC83D"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#8A5A00" stroke-width="1.6"/></svg></div><div aria-hidden="true" style="position: absolute; left: 51px; top: 0; animation: nFall 3.44s linear 1.38s infinite; filter: drop-shadow(0 0 6px rgba(255,200,61,.8))"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFC83D"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#8A5A00" stroke-width="1.6"/></svg></div><div aria-hidden="true" style="position: absolute; left: 239px; top: 0; animation: nFall 4.17s linear 0.69s infinite; filter: drop-shadow(0 0 6px rgba(255,200,61,.8))"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFC83D"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#8A5A00" stroke-width="1.6"/></svg></div><div aria-hidden="true" style="position: absolute; left: 272px; top: 0; animation: nFall 3.81s linear 1.0s infinite; filter: drop-shadow(0 0 6px rgba(255,200,61,.8))"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFC83D"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#8A5A00" stroke-width="1.6"/></svg></div><div aria-hidden="true" style="position: absolute; left: 260px; top: 0; animation: nFall 4.14s linear 1.01s infinite; filter: drop-shadow(0 0 6px rgba(255,200,61,.8))"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFC83D"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#8A5A00" stroke-width="1.6"/></svg></div><div aria-hidden="true" style="position: absolute; left: 295px; top: 0; animation: nFall 4.0s linear 1.38s infinite; filter: drop-shadow(0 0 6px rgba(255,200,61,.8))"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFC83D"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#8A5A00" stroke-width="1.6"/></svg></div>
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; position: relative; text-align: center">
+<div style="position: relative; width: 180px; height: 180px">
+<div aria-hidden="true" style="position: absolute; left: 50%; top: 50%; width: 140px; height: 140px; margin: -70px 0 0 -70px; border-radius: 70px; border: 1.5px solid #FFC83D; animation: nPulse 2.2s ease-out 0s infinite"></div><div aria-hidden="true" style="position: absolute; left: 50%; top: 50%; width: 140px; height: 140px; margin: -70px 0 0 -70px; border-radius: 70px; border: 1.5px solid #FFC83D; animation: nPulse 2.2s ease-out 1.1s infinite"></div>
+<div style="position: absolute; left: 50%; top: 50%; margin: -60px 0 0 -60px; width: 120px; height: 120px; border-radius: 60px; animation: nGlowGold 2s ease-in-out infinite, nFloat 3s ease-in-out infinite"><svg width="120" height="120" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#FFC83D"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#8A5A00" stroke-width="1.6"/></svg></div>
+</div>
+<span style="font-family: Unbounded, sans-serif; font-weight: 800; font-size: 56px; color: #FFC83D; text-shadow: 0 0 14px rgba(255,200,61,.8), 0 0 40px rgba(255,200,61,.45)">+300</span>
+<h1 class="nText" style="margin: 0; font-family: Unbounded, sans-serif; font-weight: 800; font-size: 24px; line-height: 1.15; position: relative">Coins added</h1>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #A9A6C8; position: relative">Your balance is now 420 coins. Connect, message and boost whenever you like.</p>
+</div>
+<div style="display: flex; justify-content: space-between; padding: 14px 16px; border-radius: 16px; background: #16142B; border: 1px solid #2E2A52; position: relative; font-size: 13px"><span style="color: #A9A6C8">300-coin pack</span><span>Receipt sent to your email</span></div>
+<a href="Discover.dc.html" style="height: 56px; border-radius: 28px; background: linear-gradient(90deg, #6A3DF5, #D61F73); color: #FFFFFF; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; position: relative; flex-shrink: 0; animation: nGlow 3s ease-in-out infinite">Start connecting</a>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>You're verified</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#22E4FF}a:hover{color:#FFFFFF}
+
+@keyframes nPulse{0%{transform:scale(.55);opacity:.85}100%{transform:scale(1.7);opacity:0}}
+@keyframes nSpin{to{transform:rotate(360deg)}}
+@keyframes nSpinBack{to{transform:rotate(-360deg)}}
+@keyframes nGlow{0%,100%{box-shadow:0 0 10px #22E4FF,0 0 26px rgba(34,228,255,.45)}50%{box-shadow:0 0 16px #D61F73,0 0 44px rgba(214,31,115,.6)}}
+@keyframes nGlowGold{0%,100%{box-shadow:0 0 12px rgba(255,200,61,.7),0 0 30px rgba(255,200,61,.35)}50%{box-shadow:0 0 22px rgba(255,200,61,.95),0 0 56px rgba(255,200,61,.5)}}
+@keyframes nFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes nShimmer{to{background-position:-200% 0}}
+@keyframes nFall{0%{transform:translateY(-80px) rotate(0);opacity:0}12%{opacity:1}100%{transform:translateY(880px) rotate(540deg);opacity:0}}
+@keyframes nFlicker{0%,19%,22%,62%,64%,100%{opacity:1;text-shadow:0 0 6px #22E4FF,0 0 18px #22E4FF,0 0 36px #6A3DF5}20%,63%{opacity:.55;text-shadow:none}}
+@keyframes nDraw{from{stroke-dashoffset:80}to{stroke-dashoffset:0}}
+@keyframes nBounce{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-6px);opacity:1}}
+@keyframes nBlink{0%,100%{opacity:1}50%{opacity:.35}}
+.nText{background:linear-gradient(90deg,#22E4FF,#B06BFF,#FF4FA3,#22E4FF);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nShimmer 4s linear infinite}
+.nFlicker{color:#E9FCFF;animation:nFlicker 5s linear infinite}
+@media (prefers-reduced-motion: reduce){*{animation:none !important}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0B0A1A; color: #FFFFFF; font-family: Inter, system-ui, sans-serif; padding: 40px 20px 32px; display: flex; flex-direction: column; gap: 16px; position: relative; overflow: hidden">
+<div aria-hidden="true" style="position: absolute; width: 320px; height: 320px; border-radius: 160px; background: #6A3DF5; opacity: 0.35; filter: blur(90px); right: -120px; top: -80px"></div><div aria-hidden="true" style="position: absolute; width: 260px; height: 260px; border-radius: 130px; background: #D61F73; opacity: 0.22; filter: blur(90px); left: -110px; bottom: 60px"></div>
+
+<div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; position: relative; text-align: center">
+<div style="position: relative; width: 200px; height: 200px">
+<div aria-hidden="true" style="position: absolute; left: 50%; top: 50%; width: 150px; height: 150px; margin: -75px 0 0 -75px; border-radius: 75px; border: 1.5px solid #5CF2A6; animation: nPulse 2.6s ease-out 0s infinite"></div><div aria-hidden="true" style="position: absolute; left: 50%; top: 50%; width: 150px; height: 150px; margin: -75px 0 0 -75px; border-radius: 75px; border: 1.5px solid #22E4FF; animation: nPulse 2.6s ease-out 1.3s infinite"></div>
+<div aria-hidden="true" style="position: absolute; inset: 20px; border-radius: 80px; background: conic-gradient(#5CF2A6, #22E4FF, #6A3DF5, #5CF2A6); animation: nSpin 6s linear infinite; filter: blur(14px); opacity: .7"></div>
+<div style="position: absolute; inset: 30px; border-radius: 70px; background: #0E0D22; border: 2px solid #5CF2A6; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 24px rgba(92,242,166,.6)">
+<svg width="76" height="76" viewBox="0 0 24 24" fill="none" stroke="#5CF2A6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="filter: drop-shadow(0 0 6px #5CF2A6)"><path d="M5 12.5l4.5 4.5L19 7.5" style="stroke-dasharray: 80; animation: nDraw 1.2s ease-out infinite alternate"/></svg>
+</div>
+</div>
+<h1 class="nText" style="margin: 0; font-family: Unbounded, sans-serif; font-weight: 800; font-size: 28px; line-height: 1.15; position: relative">You're verified</h1>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #A9A6C8; position: relative">Your selfie matches your photos and your location checks out. Your profile now shows the verified badge.</p>
+<div style="display: flex; align-items: center; gap: 10px; padding: 10px 14px 10px 10px; border-radius: 28px; background: #16142B; border: 1px solid #2E2A52; animation: nGlow 3s ease-in-out infinite"><div aria-hidden="true" style="width: 36px; height: 36px; border-radius: 18px; background: linear-gradient(160deg, #6A3DF5, #D61F73); display: flex; align-items: center; justify-content: center; font-family: Unbounded, sans-serif; font-weight: 800; font-size: 15px; flex-shrink: 0">K</div><span style="font-size: 14px; font-weight: 600">Kehinde, 28</span><span style="display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 8px; border-radius: 12px; background: #0F2E22; color: #5CF2A6; font-size: 11px; font-weight: 600"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#5CF2A6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Verified</span></div>
+</div>
+<a href="NearbyRadar.dc.html" style="height: 56px; border-radius: 28px; background: linear-gradient(90deg, #6A3DF5, #D61F73); color: #FFFFFF; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; position: relative; flex-shrink: 0; animation: nGlow 3s ease-in-out infinite">See who's nearby</a>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

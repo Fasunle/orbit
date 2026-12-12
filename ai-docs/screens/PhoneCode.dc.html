@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Phone code</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#22E4FF}a:hover{color:#FFFFFF}
+
+@keyframes nPulse{0%{transform:scale(.55);opacity:.85}100%{transform:scale(1.7);opacity:0}}
+@keyframes nSpin{to{transform:rotate(360deg)}}
+@keyframes nSpinBack{to{transform:rotate(-360deg)}}
+@keyframes nGlow{0%,100%{box-shadow:0 0 10px #22E4FF,0 0 26px rgba(34,228,255,.45)}50%{box-shadow:0 0 16px #D61F73,0 0 44px rgba(214,31,115,.6)}}
+@keyframes nGlowGold{0%,100%{box-shadow:0 0 12px rgba(255,200,61,.7),0 0 30px rgba(255,200,61,.35)}50%{box-shadow:0 0 22px rgba(255,200,61,.95),0 0 56px rgba(255,200,61,.5)}}
+@keyframes nFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes nShimmer{to{background-position:-200% 0}}
+@keyframes nFall{0%{transform:translateY(-80px) rotate(0);opacity:0}12%{opacity:1}100%{transform:translateY(880px) rotate(540deg);opacity:0}}
+@keyframes nFlicker{0%,19%,22%,62%,64%,100%{opacity:1;text-shadow:0 0 6px #22E4FF,0 0 18px #22E4FF,0 0 36px #6A3DF5}20%,63%{opacity:.55;text-shadow:none}}
+@keyframes nDraw{from{stroke-dashoffset:80}to{stroke-dashoffset:0}}
+@keyframes nBounce{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-6px);opacity:1}}
+@keyframes nBlink{0%,100%{opacity:1}50%{opacity:.35}}
+.nText{background:linear-gradient(90deg,#22E4FF,#B06BFF,#FF4FA3,#22E4FF);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nShimmer 4s linear infinite}
+.nFlicker{color:#E9FCFF;animation:nFlicker 5s linear infinite}
+@media (prefers-reduced-motion: reduce){*{animation:none !important}}
+@keyframes nDrift{0%{transform:translate(0,0) scale(1)}100%{transform:translate(24px,-36px) scale(1.12)}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0B0A1A; color: #FFFFFF; font-family: Inter, system-ui, sans-serif; padding: 20px 24px 28px; display: flex; flex-direction: column; gap: 18px; position: relative; overflow: hidden">
+<div aria-hidden="true" style="position: absolute; width: 320px; height: 320px; border-radius: 160px; background: #6A3DF5; opacity: 0.35; filter: blur(90px); right: -120px; top: -80px; animation: nDrift 11s ease-in-out infinite alternate"></div><div aria-hidden="true" style="position: absolute; width: 260px; height: 260px; border-radius: 130px; background: #D61F73; opacity: 0.22; filter: blur(90px); left: -110px; bottom: 60px; animation: nDrift 11s ease-in-out infinite alternate"></div>
+
+<div style="display: flex; align-items: center; justify-content: space-between; height: 44px; position: relative; flex-shrink: 0"><a href="Welcome.dc.html" aria-label="Back" style="width: 44px; height: 44px; border: 1px solid #3A2F6E; border-radius: 22px; background: #16142B; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 1px 0 rgba(34,228,255,.28), 0 0 22px rgba(106,61,245,.16)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><div style="font-family: Unbounded, sans-serif; font-weight: 800; font-size: 15px; letter-spacing: 0.18em">ORBIT</div><div style="font-size: 12px; color: #A9A6C8; width: 44px; text-align: right">1 / 6</div></div><div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; position: relative; flex-shrink: 0"><div style="height: 4px; border-radius: 2px; background: #6A3DF5"></div><div style="height: 4px; border-radius: 2px; background: #2E2A52"></div><div style="height: 4px; border-radius: 2px; background: #2E2A52"></div><div style="height: 4px; border-radius: 2px; background: #2E2A52"></div><div style="height: 4px; border-radius: 2px; background: #2E2A52"></div><div style="height: 4px; border-radius: 2px; background: #2E2A52"></div></div>
+<div style="display: flex; flex-direction: column; gap: 10px; position: relative"><h1 class="nText" style="margin: 0; font-family: Unbounded, sans-serif; font-weight: 800; font-size: 30px; line-height: 1.15; position: relative; filter: drop-shadow(0 0 10px rgba(176,107,255,.55))">Enter the <span style="color: #22E4FF">code</span>.</h1><p style="margin: 0; font-size: 14px; line-height: 1.5; color: #A9A6C8; position: relative">We sent a 6-digit code by SMS to +234 803 ••• 4417.</p></div>
+<div role="group" aria-label="6-digit code" style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; position: relative"><div style="height: 60px; border-radius: 14px; background: #16142B; border: 1px solid #3A2F6E; display: flex; align-items: center; justify-content: center; font-family: Unbounded, sans-serif; font-weight: 600; font-size: 24px; box-shadow: inset 0 1px 0 rgba(34,228,255,.28), 0 0 22px rgba(106,61,245,.16)">4</div><div style="height: 60px; border-radius: 14px; background: #16142B; border: 1px solid #3A2F6E; display: flex; align-items: center; justify-content: center; font-family: Unbounded, sans-serif; font-weight: 600; font-size: 24px; box-shadow: inset 0 1px 0 rgba(34,228,255,.28), 0 0 22px rgba(106,61,245,.16)">8</div><div style="height: 60px; border-radius: 14px; background: #16142B; border: 1px solid #3A2F6E; display: flex; align-items: center; justify-content: center; font-family: Unbounded, sans-serif; font-weight: 600; font-size: 24px; box-shadow: inset 0 1px 0 rgba(34,228,255,.28), 0 0 22px rgba(106,61,245,.16)">1</div><div style="height: 60px; border-radius: 14px; background: #16142B; border: 1.5px solid #22E4FF; display: flex; align-items: center; justify-content: center; font-family: Unbounded, sans-serif; font-weight: 600; font-size: 24px">|</div><div style="height: 60px; border-radius: 14px; background: #16142B; border: 1px solid #3A2F6E; display: flex; align-items: center; justify-content: center; font-family: Unbounded, sans-serif; font-weight: 600; font-size: 24px; box-shadow: inset 0 1px 0 rgba(34,228,255,.28), 0 0 22px rgba(106,61,245,.16)"></div><div style="height: 60px; border-radius: 14px; background: #16142B; border: 1px solid #3A2F6E; display: flex; align-items: center; justify-content: center; font-family: Unbounded, sans-serif; font-weight: 600; font-size: 24px; box-shadow: inset 0 1px 0 rgba(34,228,255,.28), 0 0 22px rgba(106,61,245,.16)"></div></div>
+<div style="display: flex; justify-content: space-between; font-size: 13px; position: relative"><span style="color: #A9A6C8">Resend code in 0:42</span><a href="#" style="text-decoration: none">Wrong number?</a></div>
+<div style="flex: 1"></div>
+<div style="font-size: 12px; color: #A9A6C8; text-align: center; position: relative">Didn't get it? You can get the code by voice call after 60 seconds.</div>
+<button style="height: 56px; border: none; border-radius: 28px; background: linear-gradient(90deg, #6A3DF5, #D61F73); color: #FFFFFF; font-family: Inter, sans-serif; font-size: 15px; font-weight: 600; position: relative; flex-shrink: 0; display: flex; align-items: center; justify-content: center; text-decoration: none; width: 100%; box-sizing: border-box; animation: nGlow 3s ease-in-out infinite">Verify</button>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

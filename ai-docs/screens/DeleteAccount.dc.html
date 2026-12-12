@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Delete account</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#22E4FF}a:hover{color:#FFFFFF}
+
+@keyframes nPulse{0%{transform:scale(.55);opacity:.85}100%{transform:scale(1.7);opacity:0}}
+@keyframes nSpin{to{transform:rotate(360deg)}}
+@keyframes nSpinBack{to{transform:rotate(-360deg)}}
+@keyframes nGlow{0%,100%{box-shadow:0 0 10px #22E4FF,0 0 26px rgba(34,228,255,.45)}50%{box-shadow:0 0 16px #D61F73,0 0 44px rgba(214,31,115,.6)}}
+@keyframes nGlowGold{0%,100%{box-shadow:0 0 12px rgba(255,200,61,.7),0 0 30px rgba(255,200,61,.35)}50%{box-shadow:0 0 22px rgba(255,200,61,.95),0 0 56px rgba(255,200,61,.5)}}
+@keyframes nFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes nShimmer{to{background-position:-200% 0}}
+@keyframes nFall{0%{transform:translateY(-80px) rotate(0);opacity:0}12%{opacity:1}100%{transform:translateY(880px) rotate(540deg);opacity:0}}
+@keyframes nFlicker{0%,19%,22%,62%,64%,100%{opacity:1;text-shadow:0 0 6px #22E4FF,0 0 18px #22E4FF,0 0 36px #6A3DF5}20%,63%{opacity:.55;text-shadow:none}}
+@keyframes nDraw{from{stroke-dashoffset:80}to{stroke-dashoffset:0}}
+@keyframes nBounce{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-6px);opacity:1}}
+@keyframes nBlink{0%,100%{opacity:1}50%{opacity:.35}}
+.nText{background:linear-gradient(90deg,#22E4FF,#B06BFF,#FF4FA3,#22E4FF);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nShimmer 4s linear infinite}
+.nFlicker{color:#E9FCFF;animation:nFlicker 5s linear infinite}
+@media (prefers-reduced-motion: reduce){*{animation:none !important}}
+@keyframes nDrift{0%{transform:translate(0,0) scale(1)}100%{transform:translate(24px,-36px) scale(1.12)}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0B0A1A; color: #FFFFFF; font-family: Inter, system-ui, sans-serif; padding: 20px 20px 24px; display: flex; flex-direction: column; gap: 14px; position: relative; overflow: hidden">
+<div aria-hidden="true" style="position: absolute; width: 320px; height: 320px; border-radius: 160px; background: #6A3DF5; opacity: 0.35; filter: blur(90px); right: -120px; top: -80px; animation: nDrift 11s ease-in-out infinite alternate"></div><div aria-hidden="true" style="position: absolute; width: 260px; height: 260px; border-radius: 130px; background: #D61F73; opacity: 0.22; filter: blur(90px); left: -110px; bottom: 60px; animation: nDrift 11s ease-in-out infinite alternate"></div>
+
+<div style="display: flex; align-items: center; justify-content: space-between; height: 44px; position: relative; flex-shrink: 0"><a href="Settings.dc.html" aria-label="Back" style="width: 44px; height: 44px; border: 1px solid #3A2F6E; border-radius: 22px; background: #16142B; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 1px 0 rgba(34,228,255,.28), 0 0 22px rgba(106,61,245,.16)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="nText" style="margin: 0; font-family: Unbounded, sans-serif; font-weight: 600; font-size: 16px; filter: drop-shadow(0 0 10px rgba(176,107,255,.55))">Delete account</h1><div style="width: 44px"></div></div>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 10px 0; position: relative; text-align: center">
+<div style="width: 64px; height: 64px; border-radius: 32px; background: #3A1424; border: 1.5px solid #FF5C7A; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#FF5C7A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></div>
+<h1 style="margin: 0; font-family: Unbounded, sans-serif; font-weight: 800; font-size: 20px; line-height: 1.15; position: relative; text-shadow: 0 0 16px rgba(176,107,255,.55)">We're sorry to see you go</h1>
+</div>
+<div style="padding: 16px; border-radius: 18px; background: #16142B; border: 1px solid #3A2F6E; position: relative; display: flex; flex-direction: column; gap: 10px; box-shadow: inset 0 1px 0 rgba(34,228,255,.28), 0 0 22px rgba(106,61,245,.16)"><span style="font-size: 14px; font-weight: 600">What happens</span>
+<span style="display: flex; gap: 10px; font-size: 13px; line-height: 1.45; color: #D8D6EE"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF5C7A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Your profile, photos, chats and connections are removed.</span></span><span style="display: flex; gap: 10px; font-size: 13px; line-height: 1.45; color: #D8D6EE"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FF5C7A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Your 140 coins are lost. Sell or cash out first if you can.</span></span><span style="display: flex; gap: 10px; font-size: 13px; line-height: 1.45; color: #D8D6EE"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFC83D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>You have 30 days to change your mind by logging back in.</span></span><span style="display: flex; gap: 10px; font-size: 13px; line-height: 1.45; color: #D8D6EE"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22E4FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg><span>Plans bought through the App Store or Google Play must be cancelled there.</span></span></div>
+<div style="display: flex; flex-direction: column; gap: 8px; position: relative"><span style="font-size: 12px; color: #A9A6C8">Why are you leaving? (optional)</span><div style="display: flex; flex-wrap: wrap; gap: 8px"><button style="height: 36px; padding: 0 14px; border-radius: 18px; background: #16142B; border: 1px solid #3A2F6E; color: #A9A6C8; font-family: Inter, sans-serif; font-size: 13px; font-weight: 500; box-shadow: inset 0 1px 0 rgba(34,228,255,.28), 0 0 22px rgba(106,61,245,.16)">Met someone</button><button style="height: 36px; padding: 0 14px; border-radius: 18px; background: #16142B; border: 1px solid #3A2F6E; color: #A9A6C8; font-family: Inter, sans-serif; font-size: 13px; font-weight: 500; box-shadow: inset 0 1px 0 rgba(34,228,255,.28), 0 0 22px rgba(106,61,245,.16)">Too few people nearby</button><button style="height: 36px; padding: 0 14px; border-radius: 18px; background: #16142B; border: 1px solid #3A2F6E; color: #A9A6C8; font-family: Inter, sans-serif; font-size: 13px; font-weight: 500; box-shadow: inset 0 1px 0 rgba(34,228,255,.28), 0 0 22px rgba(106,61,245,.16)">Too expensive</button><button style="height: 36px; padding: 0 14px; border-radius: 18px; background: #16142B; border: 1px solid #3A2F6E; color: #A9A6C8; font-family: Inter, sans-serif; font-size: 13px; font-weight: 500; box-shadow: inset 0 1px 0 rgba(34,228,255,.28), 0 0 22px rgba(106,61,245,.16)">Other</button></div></div>
+<a href="#" style="display: flex; align-items: center; gap: 10px; font-size: 13px; text-decoration: none; position: relative"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22E4FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>Download a copy of your data first</a>
+<div style="flex: 1"></div>
+<button style="height: 56px; border: none; border-radius: 28px; background: #FF5C7A; color: #FFFFFF; font-family: Inter, sans-serif; font-size: 15px; font-weight: 600; position: relative">Delete my account</button>
+<a href="Settings.dc.html" style="height: 52px; border: 1px solid #3B3766; border-radius: 26px; background: transparent; color: #FFFFFF; font-family: Inter, sans-serif; font-size: 14px; font-weight: 600; position: relative; flex-shrink: 0; display: flex; align-items: center; justify-content: center; text-decoration: none; width: 100%; box-sizing: border-box">Keep my account</a>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

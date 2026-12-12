@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coin store and plans</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#22E4FF}a:hover{color:#FFFFFF}
+
+@keyframes nPulse{0%{transform:scale(.55);opacity:.85}100%{transform:scale(1.7);opacity:0}}
+@keyframes nSpin{to{transform:rotate(360deg)}}
+@keyframes nSpinBack{to{transform:rotate(-360deg)}}
+@keyframes nGlow{0%,100%{box-shadow:0 0 10px #22E4FF,0 0 26px rgba(34,228,255,.45)}50%{box-shadow:0 0 16px #D61F73,0 0 44px rgba(214,31,115,.6)}}
+@keyframes nGlowGold{0%,100%{box-shadow:0 0 12px rgba(255,200,61,.7),0 0 30px rgba(255,200,61,.35)}50%{box-shadow:0 0 22px rgba(255,200,61,.95),0 0 56px rgba(255,200,61,.5)}}
+@keyframes nFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes nShimmer{to{background-position:-200% 0}}
+@keyframes nFall{0%{transform:translateY(-80px) rotate(0);opacity:0}12%{opacity:1}100%{transform:translateY(880px) rotate(540deg);opacity:0}}
+@keyframes nFlicker{0%,19%,22%,62%,64%,100%{opacity:1;text-shadow:0 0 6px #22E4FF,0 0 18px #22E4FF,0 0 36px #6A3DF5}20%,63%{opacity:.55;text-shadow:none}}
+@keyframes nDraw{from{stroke-dashoffset:80}to{stroke-dashoffset:0}}
+@keyframes nBounce{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-6px);opacity:1}}
+@keyframes nBlink{0%,100%{opacity:1}50%{opacity:.35}}
+.nText{background:linear-gradient(90deg,#22E4FF,#B06BFF,#FF4FA3,#22E4FF);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nShimmer 4s linear infinite}
+.nFlicker{color:#E9FCFF;animation:nFlicker 5s linear infinite}
+@media (prefers-reduced-motion: reduce){*{animation:none !important}}
+@keyframes nDrift{0%{transform:translate(0,0) scale(1)}100%{transform:translate(24px,-36px) scale(1.12)}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0B0A1A; color: #FFFFFF; font-family: Inter, system-ui, sans-serif; padding: 16px 20px 24px; display: flex; flex-direction: column; gap: 16px; position: relative; overflow: hidden">
+<div aria-hidden="true" style="position: absolute; width: 300px; height: 300px; border-radius: 150px; background: #FFC83D; opacity: 0.14; filter: blur(90px); right: -120px; top: -60px; animation: nDrift 11s ease-in-out infinite alternate"></div>
+<div style="display: flex; align-items: center; gap: 12px; height: 44px; position: relative">
+<a href="Discover.dc.html" aria-label="Back" style="width: 44px; height: 44px; border: 1px solid #3A2F6E; border-radius: 22px; background: #16142B; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: inset 0 1px 0 rgba(34,228,255,.28), 0 0 22px rgba(106,61,245,.16)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a>
+<h1 class="nText" style="margin: 0; font-family: Unbounded, sans-serif; font-weight: 800; font-size: 22px; filter: drop-shadow(0 0 10px rgba(176,107,255,.55))">Coins</h1>
+</div>
+<div style="padding: 16px; border-radius: 22px; background: #1F1A0C; border: 1px solid #FFC83D; display: flex; align-items: center; gap: 14px; position: relative; animation: nGlowGold 2.6s ease-in-out infinite">
+<svg width="52" height="52" viewBox="0 0 24 24" aria-hidden="true" style="flex-shrink: 0"><circle cx="12" cy="12" r="10.5" fill="#FFC83D"/><circle cx="12" cy="12" r="7" fill="none" stroke="#8A5A00" stroke-width="1.4"/><path d="M12 8.2v7.6M9.6 10.2h4.8" stroke="#8A5A00" stroke-width="1.4"/></svg>
+<div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 12px; color: #F5DFA6">Your balance</span><span style="font-family: Unbounded, sans-serif; font-weight: 800; font-size: 28px; color: #FFC83D">120 coins</span></div>
+</div>
+<div style="display: flex; gap: 8px; font-size: 12px; color: #A9A6C8; position: relative">
+<span style="height: 28px; padding: 0 10px; border-radius: 14px; background: #16142B; display: flex; align-items: center">Connect · 10</span>
+<span style="height: 28px; padding: 0 10px; border-radius: 14px; background: #16142B; display: flex; align-items: center">Message · 1</span>
+<span style="height: 28px; padding: 0 10px; border-radius: 14px; background: #16142B; display: flex; align-items: center">Boost · 30</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; position: relative">
+<div style="font-family: Unbounded, sans-serif; font-weight: 600; font-size: 14px">Plans</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<button style="text-align: left; padding: 14px; border-radius: 20px; border: 1px solid #3B3766; background: #16142B; color: #FFFFFF; font-family: Inter, sans-serif; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 12px; color: #A9A6C8">Monthly</span>
+<span style="font-family: Unbounded, sans-serif; font-weight: 800; font-size: 18px">[PRICE]</span>
+<span style="font-size: 12px; color: #FFC83D; font-weight: 600">[X] coins each month</span>
+</button>
+<button style="text-align: left; padding: 13px; border-radius: 20px; border: 2px solid #D61F73; background: #2A1230; color: #FFFFFF; font-family: Inter, sans-serif; display: flex; flex-direction: column; gap: 6px">
+<span style="display: flex; justify-content: space-between; width: 100%"><span style="font-size: 12px; color: #FFB3D6">3 months</span><span style="font-size: 10px; font-weight: 600; color: #FFFFFF; background: #D61F73; padding: 2px 7px; border-radius: 8px">Best value</span></span>
+<span style="font-family: Unbounded, sans-serif; font-weight: 800; font-size: 18px">[PRICE]</span>
+<span style="font-size: 12px; color: #FFC83D; font-weight: 600">[X] coins each month</span>
+</button>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; position: relative">
+<div style="font-family: Unbounded, sans-serif; font-weight: 600; font-size: 14px">Coin packs</div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 14px; border-radius: 18px; background: #16142B; border: 1px solid #3A2F6E; box-shadow: inset 0 1px 0 rgba(34,228,255,.28), 0 0 22px rgba(106,61,245,.16)">
+<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" style="filter: drop-shadow(0 0 5px rgba(255,200,61,.75))"><circle cx="12" cy="12" r="10" fill="#FFC83D"/></svg>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">100 coins</span><span style="font-size: 12px; color: #A9A6C8">Starter</span></div>
+<button style="height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid #3B3766; background: #1E1C3A; color: #FFFFFF; font-family: Inter, sans-serif; font-size: 14px; font-weight: 600">[PRICE]</button>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 14px; border-radius: 18px; background: #16142B; border: 1px solid #6A3DF5">
+<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="12" r="8" fill="#C9961F"/><circle cx="15" cy="12" r="8" fill="#FFC83D"/></svg>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">300 coins</span><span style="font-size: 12px; color: #C9B8FF">Most picked</span></div>
+<button style="height: 44px; padding: 0 16px; border-radius: 22px; border: none; background: linear-gradient(90deg, #6A3DF5, #D61F73); color: #FFFFFF; font-family: Inter, sans-serif; font-size: 14px; font-weight: 600; animation: nGlow 3s ease-in-out infinite">[PRICE]</button>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 14px; border-radius: 18px; background: #16142B; border: 1px solid #3A2F6E; box-shadow: inset 0 1px 0 rgba(34,228,255,.28), 0 0 22px rgba(106,61,245,.16)">
+<svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="12" r="7" fill="#A87A12"/><circle cx="12" cy="12" r="7" fill="#C9961F"/><circle cx="17" cy="12" r="7" fill="#FFC83D"/></svg>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 15px; font-weight: 600">800 coins</span><span style="font-size: 12px; color: #A9A6C8">For big plans</span></div>
+<button style="height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid #3B3766; background: #1E1C3A; color: #FFFFFF; font-family: Inter, sans-serif; font-size: 14px; font-weight: 600">[PRICE]</button>
+</div>
+</div>
+<div style="flex: 1"></div>
+<div style="font-size: 11px; line-height: 1.5; color: #A9A6C8; text-align: center; position: relative">Paid through your App Store or Google Play account. Plans renew until you cancel. <a href="#">Restore purchases</a></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

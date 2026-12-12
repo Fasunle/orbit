@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Share your profile</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+a{color:#22E4FF}a:hover{color:#FFFFFF}
+
+@keyframes nPulse{0%{transform:scale(.55);opacity:.85}100%{transform:scale(1.7);opacity:0}}
+@keyframes nSpin{to{transform:rotate(360deg)}}
+@keyframes nSpinBack{to{transform:rotate(-360deg)}}
+@keyframes nGlow{0%,100%{box-shadow:0 0 10px #22E4FF,0 0 26px rgba(34,228,255,.45)}50%{box-shadow:0 0 16px #D61F73,0 0 44px rgba(214,31,115,.6)}}
+@keyframes nGlowGold{0%,100%{box-shadow:0 0 12px rgba(255,200,61,.7),0 0 30px rgba(255,200,61,.35)}50%{box-shadow:0 0 22px rgba(255,200,61,.95),0 0 56px rgba(255,200,61,.5)}}
+@keyframes nFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes nShimmer{to{background-position:-200% 0}}
+@keyframes nFall{0%{transform:translateY(-80px) rotate(0);opacity:0}12%{opacity:1}100%{transform:translateY(880px) rotate(540deg);opacity:0}}
+@keyframes nFlicker{0%,19%,22%,62%,64%,100%{opacity:1;text-shadow:0 0 6px #22E4FF,0 0 18px #22E4FF,0 0 36px #6A3DF5}20%,63%{opacity:.55;text-shadow:none}}
+@keyframes nDraw{from{stroke-dashoffset:80}to{stroke-dashoffset:0}}
+@keyframes nBounce{0%,80%,100%{transform:translateY(0);opacity:.4}40%{transform:translateY(-6px);opacity:1}}
+@keyframes nBlink{0%,100%{opacity:1}50%{opacity:.35}}
+.nText{background:linear-gradient(90deg,#22E4FF,#B06BFF,#FF4FA3,#22E4FF);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:nShimmer 4s linear infinite}
+.nFlicker{color:#E9FCFF;animation:nFlicker 5s linear infinite}
+@media (prefers-reduced-motion: reduce){*{animation:none !important}}
+@keyframes nDrift{0%{transform:translate(0,0) scale(1)}100%{transform:translate(24px,-36px) scale(1.12)}}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0B0A1A; color: #FFFFFF; font-family: Inter, system-ui, sans-serif; padding: 20px 20px 24px; display: flex; flex-direction: column; gap: 12px; position: relative; overflow: hidden">
+<div aria-hidden="true" style="position: absolute; width: 320px; height: 320px; border-radius: 160px; background: #6A3DF5; opacity: 0.35; filter: blur(90px); right: -120px; top: -80px; animation: nDrift 11s ease-in-out infinite alternate"></div><div aria-hidden="true" style="position: absolute; width: 260px; height: 260px; border-radius: 130px; background: #D61F73; opacity: 0.22; filter: blur(90px); left: -110px; bottom: 60px; animation: nDrift 11s ease-in-out infinite alternate"></div>
+
+<div style="display: flex; align-items: center; justify-content: space-between; height: 44px; position: relative; flex-shrink: 0"><a href="Settings.dc.html" aria-label="Back" style="width: 44px; height: 44px; border: 1px solid #3A2F6E; border-radius: 22px; background: #16142B; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 1px 0 rgba(34,228,255,.28), 0 0 22px rgba(106,61,245,.16)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></a><h1 class="nText" style="margin: 0; font-family: Unbounded, sans-serif; font-weight: 600; font-size: 16px; filter: drop-shadow(0 0 10px rgba(176,107,255,.55))">Share your profile</h1><div style="width: 44px"></div></div>
+<div style="display: flex; padding: 4px; border-radius: 22px; background: #16142B; border: 1px solid #3A2F6E; position: relative; flex-shrink: 0; box-shadow: inset 0 1px 0 rgba(34,228,255,.28), 0 0 22px rgba(106,61,245,.16)"><button style="flex: 1; height: 34px; border-radius: 17px; border: none; background: linear-gradient(90deg, #6A3DF5, #D61F73); color: #FFFFFF; font-family: Inter, sans-serif; font-size: 13px; font-weight: 600; box-shadow: 0 0 12px rgba(214,31,115,.5)">Story card</button><button style="flex: 1; height: 34px; border-radius: 17px; border: none; background: transparent; color: #A9A6C8; font-family: Inter, sans-serif; font-size: 13px; font-weight: 600">Post card</button></div>
+<div style="position: relative; align-self: center; width: 230px; height: 330px; border-radius: 28px; overflow: hidden; background: linear-gradient(160deg, #6A3DF5, #D61F73); box-shadow: 0 30px 70px rgba(0,0,0,0.55); flex-shrink: 0">
+<div aria-hidden="true" style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: Unbounded, sans-serif; font-weight: 800; font-size: 120px; opacity: 0.9">K</div>
+<div style="position: absolute; left: 14px; top: 14px; display: flex; align-items: center; gap: 6px; font-family: Unbounded, sans-serif; font-weight: 800; font-size: 11px; letter-spacing: 0.16em"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(-25 12 12)"/></svg>ORBIT</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 40px 14px 14px; background: linear-gradient(180deg, transparent, rgba(11,10,26,0.92)); display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 18px; font-weight: 600; display: flex; align-items: center; gap: 6px">Kemi, 29 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#22E4FF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+<span style="font-size: 12px; color: #D8D6EE">Lagos · Afrobeats, food spots, tennis</span>
+<span style="margin-top: 4px; height: 30px; border-radius: 15px; background: #FFFFFF; color: #0B0A1A; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center">Connect with me on ORBIT</span>
+</div></div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; position: relative">
+<button style="display: flex; flex-direction: column; align-items: center; gap: 6px; border: none; background: none; color: #FFFFFF; font-family: Inter, sans-serif; font-size: 11px; padding: 0"><span aria-hidden="true" style="width: 54px; height: 54px; border-radius: 27px; background: #000000; border: 1px solid #3B3766; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; color: #FFFFFF">𝕏</span>X</button><button style="display: flex; flex-direction: column; align-items: center; gap: 6px; border: none; background: none; color: #FFFFFF; font-family: Inter, sans-serif; font-size: 11px; padding: 0"><span aria-hidden="true" style="width: 54px; height: 54px; border-radius: 27px; background: #1877F2; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; color: #FFFFFF">f</span>Facebook</button><button style="display: flex; flex-direction: column; align-items: center; gap: 6px; border: none; background: none; color: #FFFFFF; font-family: Inter, sans-serif; font-size: 11px; padding: 0"><span aria-hidden="true" style="width: 54px; height: 54px; border-radius: 27px; background: linear-gradient(45deg, #F58529, #DD2A7B, #8134AF); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; color: #FFFFFF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/></svg></span>Instagram</button><button style="display: flex; flex-direction: column; align-items: center; gap: 6px; border: none; background: none; color: #FFFFFF; font-family: Inter, sans-serif; font-size: 11px; padding: 0"><span aria-hidden="true" style="width: 54px; height: 54px; border-radius: 27px; background: #25D366; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; color: #FFFFFF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#06210F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></span>WhatsApp</button><button style="display: flex; flex-direction: column; align-items: center; gap: 6px; border: none; background: none; color: #FFFFFF; font-family: Inter, sans-serif; font-size: 11px; padding: 0"><span aria-hidden="true" style="width: 54px; height: 54px; border-radius: 27px; background: #1E1C3A; border: 1px solid #3B3766; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px; color: #FFFFFF"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 14v6h14v-6"/></svg></span>More</button>
+</div>
+<div style="display: flex; gap: 8px; align-items: center; height: 48px; padding: 0 6px 0 14px; border-radius: 14px; background: #16142B; border: 1px solid #3A2F6E; position: relative; box-shadow: inset 0 1px 0 rgba(34,228,255,.28), 0 0 22px rgba(106,61,245,.16)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#22E4FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg><span style="flex: 1; font-size: 13px; color: #D8D6EE">orbit.app/kemi-7q4</span><button style="height: 36px; padding: 0 14px; border-radius: 18px; border: none; background: #1E1C3A; color: #FFFFFF; font-family: Inter, sans-serif; font-size: 13px; font-weight: 600">Copy</button></div>
+<div style="border-radius: 18px; background: #16142B; border: 1px solid #3A2F6E; position: relative; overflow: hidden; box-shadow: inset 0 1px 0 rgba(34,228,255,.28), 0 0 22px rgba(106,61,245,.16)"><a href="#" style="display: flex; align-items: center; gap: 12px; padding: 0 14px 0 10px; min-height: 52px; text-decoration: none; color: #FFFFFF"><div style="width: 32px; height: 32px; border-radius: 10px; background: #221A44; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B79BFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></div><span style="flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 8px 0"><span style="font-size: 14px; font-weight: 500">Public profile link</span><span style="font-size: 12px; color: #A9A6C8">Turn off to stop new visits</span></span><span role="switch" aria-checked="true" aria-label="Public profile link" style="width: 44px; height: 26px; border-radius: 13px; background: linear-gradient(90deg, #6A3DF5, #D61F73); position: relative; flex-shrink: 0; display: inline-block; box-shadow: 0 0 12px rgba(214,31,115,.5)"><span style="position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 10px; background: #FFFFFF"></span></span></a></div>
+<div style="font-size: 11px; line-height: 1.5; color: #A9A6C8; position: relative">Shared cards show your first name, age, city and main photo only. Religion, nationality and your exact location are never shared.</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
