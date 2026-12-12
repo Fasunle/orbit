@@ -1,6 +1,8 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../router/router.dart';
 import '../../router/routes.dart';
 import '../../theme/text_styles.dart';
 import '../../theme/tokens.dart';
@@ -60,8 +62,29 @@ const galleryEntries = [
 ];
 
 /// Development index: opens any screen directly (README "ScreenGallery").
-class ScreenGallery extends StatelessWidget {
+/// Debug builds only. While it is open, session checks are lifted so every
+/// screen can be previewed whatever the sign-in state.
+class ScreenGallery extends ConsumerStatefulWidget {
   const ScreenGallery({super.key});
+
+  @override
+  ConsumerState<ScreenGallery> createState() => _ScreenGalleryState();
+}
+
+class _ScreenGalleryState extends ConsumerState<ScreenGallery> {
+  late final DevGalleryMode _mode = ref.read(devGalleryModeProvider.notifier);
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() => _mode.set(true));
+  }
+
+  @override
+  void dispose() {
+    Future.microtask(() => _mode.set(false));
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

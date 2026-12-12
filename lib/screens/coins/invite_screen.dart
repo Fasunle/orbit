@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/mock_data.dart';
+import '../../core/constants/app_constants.dart';
 import '../../router/routes.dart';
 import '../../theme/text_styles.dart';
 import '../../theme/tokens.dart';
@@ -39,7 +39,7 @@ class InviteScreen extends StatelessWidget {
         ),
         Text(
           'When a friend joins with your link and gets verified, you both '
-          'get ${MockData.inviteReward} coins. Up to 10 friends.',
+          'get ${AppConstants.inviteReward} coins. Up to 10 friends.',
           style: OrbitText.body(height: 1.5, color: OrbitColors.muted),
         ),
         NeonCard(

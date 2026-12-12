@@ -2,7 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/mock_data.dart';
+import '../../core/constants/app_constants.dart';
+import '../../state/auth_flow.dart';
+import '../../state/data_providers.dart';
+import '../../widgets/common/async_view.dart';
 import '../../router/routes.dart';
 import '../../state/app_state.dart';
 import '../../theme/css_gradient.dart';
@@ -16,7 +19,9 @@ import 'profile_screen.dart';
 
 /// Screen 5 · Chat (Chat.dc.html). Each message costs 1 coin.
 class ChatScreen extends ConsumerStatefulWidget {
-  const ChatScreen({super.key, this.firstMessage});
+  const ChatScreen({super.key, required this.personId, this.firstMessage});
+
+  final String personId;
 
   /// Sent straight away (from Say hi).
   final String? firstMessage;
@@ -28,9 +33,6 @@ class ChatScreen extends ConsumerStatefulWidget {
 class _ChatScreenState extends ConsumerState<ChatScreen> {
   final _msg = TextEditingController();
   final _scroll = ScrollController();
-  late final List<({bool mine, String text})> _messages = [
-    ...MockData.thread,
-  ];
 
   @override
   void initState() {
@@ -48,17 +50,24 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     super.dispose();
   }
 
-  void _send(String text) {
+  Future<void> _send(String text) async {
     final t = text.trim();
     if (t.isEmpty) return;
-    if (!ref.read(coinsProvider.notifier).spend(MockData.messageCost)) {
+    final coins = ref.read(coinsProvider.notifier);
+    if (!coins.spend(AppConstants.messageCost)) {
       context.push(Routes.outOfCoins);
       return;
     }
-    setState(() {
-      _messages.add((mine: true, text: t));
-      _msg.clear();
-    });
+    _msg.clear();
+    final ok = await runGuarded(
+      context,
+      () => ref.read(threadProvider(widget.personId).notifier).send(t),
+    );
+    if (!ok) {
+      coins.add(AppConstants.messageCost);
+      _msg.text = t;
+      return;
+    }
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (_scroll.hasClients) {
         _scroll.animateTo(
@@ -73,6 +82,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     final coins = ref.watch(coinsProvider);
+    final person = ref.watch(personProvider(widget.personId)).value;
+    final name = person?.name ?? '';
+    final thread = ref.watch(threadProvider(widget.personId));
     return Scaffold(
       backgroundColor: OrbitColors.bg,
       body: Column(
@@ -95,8 +107,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       onPressed: () => goBack(context, Routes.chats),
                     ),
                     GestureDetector(
-                      onTap: () => context.push(Routes.profile),
-                      child: const GlowAvatar(initial: 'A', size: 44),
+                      onTap: () => context
+                          .push('${Routes.profile}?id=${widget.personId}'),
+                      child: GlowAvatar(
+                        initial: name.isEmpty ? '·' : name[0],
+                        colors: person?.colors ?? OrbitGradients.muted,
+                        size: 44,
+                      ),
                     ),
                     Expanded(
                       child: Column(
@@ -104,7 +121,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         spacing: 3,
                         children: [
                           Text(
-                            'Adaeze',
+                            name,
                             style: OrbitText.display(
                               size: 16,
                               weight: FontWeight.w600,
@@ -113,9 +130,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                           Row(
                             spacing: 5,
                             children: [
-                              const StatusDot(size: 7),
+                              if (person?.online ?? false)
+                                const StatusDot(size: 7),
                               Text(
-                                'Online · Verified',
+                                (person?.online ?? false)
+                                    ? 'Online · Verified'
+                                    : 'Verified',
                                 style: OrbitText.body(
                                   size: 11,
                                   color: OrbitColors.muted,
@@ -133,7 +153,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         color: OrbitColors.white,
                       ),
                       semanticLabel: 'Safety: report, block or unmatch',
-                      onPressed: () => showSafetySheet(context, 'Adaeze'),
+                      onPressed: () => showSafetySheet(context, name),
                     ),
                   ],
                 ),
@@ -162,7 +182,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                           color: OrbitColors.cyan,
                         ),
                         Text(
-                          'You connected on Tuesday',
+                          name.isEmpty
+                              ? 'You are connected'
+                              : 'You and $name are connected',
                           style: OrbitText.body(
                             size: 11,
                             color: OrbitColors.muted,
@@ -173,36 +195,19 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                   ),
                 ),
                 const SizedBox(height: 14),
-                for (final m in _messages) ...[
+                if (!thread.hasValue)
+                  AsyncView(
+                    value: thread,
+                    expand: false,
+                    onRetry: () =>
+                        ref.invalidate(threadProvider(widget.personId)),
+                    data: (_) => const SizedBox.shrink(),
+                  ),
+                for (final m in thread.value ?? const []) ...[
                   _Bubble(mine: m.mine, text: m.text),
                   const SizedBox(height: 10),
                 ],
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Text(
-                    'Seen 9:42 PM',
-                    style: OrbitText.body(size: 11, color: OrbitColors.muted),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: Semantics(
-                    label: 'Adaeze is typing',
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 13,
-                      ),
-                      decoration: BoxDecoration(
-                        color: OrbitColors.surface3,
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: const TypingDots(),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 14,

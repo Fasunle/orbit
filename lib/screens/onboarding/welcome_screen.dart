@@ -6,7 +6,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../data/mock_data.dart';
 import '../../router/routes.dart';
-import '../../services/auth_service.dart';
+import '../../data/repositories/auth_repository.dart';
+import '../../state/auth_flow.dart';
 import '../../theme/text_styles.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common/orbit_icons.dart';
@@ -22,7 +23,7 @@ class WelcomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final auth = ref.read(authServiceProvider);
+    final auth = ref.read(authRepositoryProvider);
     return OrbitScreen(
       // The hero cancels the top padding (margin: -20px -24px 0), so the
       // side padding is applied per item instead.
@@ -58,8 +59,11 @@ class WelcomeScreen extends ConsumerWidget {
               NeonButton(
                 label: 'Continue with phone number',
                 onPressed: () async {
-                  await auth.sendCode(MockData.phoneNumber);
-                  if (context.mounted) context.push(Routes.phoneCode);
+                  final ok = await runGuarded(
+                    context,
+                    () => auth.sendCode(MockData.phoneNumber),
+                  );
+                  if (ok && context.mounted) context.push(Routes.phoneCode);
                 },
               ),
               SecondaryButton(
@@ -67,17 +71,13 @@ class WelcomeScreen extends ConsumerWidget {
                 background: OrbitColors.white,
                 foreground: OrbitColors.bg,
                 leading: OrbitIcons.apple(),
-                onPressed: () async {
-                  await auth.signInWithApple();
-                  if (context.mounted) context.push(Routes.basicInfo);
-                },
+                onPressed: () =>
+                    completeSignIn(context, ref, auth.signInWithApple),
               ),
               SecondaryButton(
                 label: 'Continue with Google',
-                onPressed: () async {
-                  await auth.signInWithGoogle();
-                  if (context.mounted) context.push(Routes.basicInfo);
-                },
+                onPressed: () =>
+                    completeSignIn(context, ref, auth.signInWithGoogle),
               ),
             ],
           ),

@@ -67,12 +67,40 @@ abstract final class OrbitGradients {
   static const goldMagenta = [OrbitColors.gold, OrbitColors.magenta];
   static const muted = [OrbitColors.border2, OrbitColors.surface3];
 
+  /// Avatar palettes indexed by a person's `palette` value.
+  static const avatarPalettes = [
+    violetMagenta,
+    tealViolet,
+    magentaOrange,
+    goldMagenta,
+  ];
+
   static CssLinearGradient card(List<Color> colors) =>
       CssLinearGradient(angle: 160, colors: colors);
+
+  /// Primary button core: deep electric indigo through violet into a
+  /// restrained magenta. Darker than [action] so the light edge reads.
+  static const plasma = [
+    Color(0xFF2A14B8),
+    Color(0xFF5A32F0),
+    Color(0xFF9B1F9E),
+  ];
+
+  /// Light that travels around primary buttons' edge.
+  static const aurora = [
+    OrbitColors.cyan,
+    Color(0xFF7B5CFF),
+    Color(0xFFFF3D9A),
+    Color(0x0022E4FF),
+    OrbitColors.cyan,
+  ];
 }
 
 abstract final class OrbitRadii {
   static const button = 28.0; // 56 high
+
+  /// Primary and secondary buttons: a crisp, engineered corner.
+  static const buttonCore = 16.0;
   static const buttonSmall = 26.0; // 52 high
   static const card = 18.0;
   static const chip = 18.0; // 36 high

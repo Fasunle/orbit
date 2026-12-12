@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/tokens.dart';
 import '../neon/neon_card.dart';
+import '../neon/pressable.dart';
 
 /// 44 x 44 round icon button on a neon card (back, filters, close).
 class NeonIconButton extends StatelessWidget {
@@ -26,18 +27,15 @@ class NeonIconButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final button = Material(
-      type: MaterialType.transparency,
-      child: InkWell(
-        onTap: onPressed,
-        customBorder: const CircleBorder(),
-        child: SizedBox.square(dimension: size, child: Center(child: icon)),
-      ),
-    );
+    final button =
+        SizedBox.square(dimension: size, child: Center(child: icon));
     return Semantics(
       button: true,
       label: semanticLabel,
-      child: neon
+      child: Pressable(
+        onTap: onPressed,
+        pressedScale: 0.92,
+        child: neon
           ? NeonCard(
               radius: size / 2,
               width: size,
@@ -55,6 +53,7 @@ class NeonIconButton extends StatelessWidget {
               ),
               child: button,
             ),
+      ),
     );
   }
 }

@@ -4,9 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/mock_data.dart';
+import '../../models/models.dart';
 import '../../router/routes.dart';
 import '../../state/app_state.dart';
+import '../../state/data_providers.dart';
+import '../../state/session.dart';
+import '../../widgets/common/async_view.dart';
 import '../../theme/text_styles.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common/kit.dart';
@@ -26,6 +29,9 @@ class NearbyRadarScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final coins = ref.watch(coinsProvider);
+    final nearby = ref.watch(nearbyProvider);
+    final me = ref.watch(sessionProvider).value?.user?.firstName ?? '';
+    final count = nearby.value?.length;
     return TabScreen(
       tab: OrbitTab.discover,
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
@@ -96,7 +102,7 @@ class NearbyRadarScreen extends ConsumerWidget {
                       BoxShadow(color: OrbitColors.cyan, blurRadius: 24),
                     ],
                   ),
-                  child: const Avatar('K', size: 48),
+                  child: Avatar(me.isEmpty ? '?' : me[0], size: 48),
                 ),
                 for (final (initial, colors, pos, delay) in _dots)
                   Positioned(
@@ -116,7 +122,9 @@ class NearbyRadarScreen extends ConsumerWidget {
           spacing: 4,
           children: [
             NeonFlicker(
-              '4 people within 5 km',
+              count == null
+                  ? 'Scanning nearby…'
+                  : '$count ${count == 1 ? 'person' : 'people'} within 5 km',
               style: OrbitText.display(
                 size: 15,
                 weight: FontWeight.w600,
@@ -130,9 +138,16 @@ class NearbyRadarScreen extends ConsumerWidget {
             ),
           ],
         ),
-        for (final p in MockData.nearby)
+        if (!nearby.hasValue)
+          AsyncView(
+            value: nearby,
+            expand: false,
+            onRetry: () => ref.invalidate(nearbyProvider),
+            data: (_) => const SizedBox.shrink(),
+          ),
+        for (final p in nearby.value ?? const <PersonSummary>[])
           TapCard(
-            onTap: () => context.push(Routes.profile),
+            onTap: () => context.push('${Routes.profile}?id=${p.id}'),
             child: Row(
               spacing: 12,
               children: [
@@ -143,11 +158,11 @@ class NearbyRadarScreen extends ConsumerWidget {
                     spacing: 2,
                     children: [
                       Text(
-                        '${p.name}, ${p.age}',
+                        p.nameAndAge,
                         style: OrbitText.body(weight: FontWeight.w600),
                       ),
                       Text(
-                        'about ${p.km} km away · Online now',
+                        'about ${p.distanceKm ?? '?'} km away',
                         style: OrbitText.body(
                           size: 12,
                           color: OrbitColors.muted,

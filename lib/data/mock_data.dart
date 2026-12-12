@@ -1,9 +1,8 @@
-import 'dart:ui' show Color;
+import '../models/models.dart';
 
-import '../theme/tokens.dart';
-
-/// Mock data so every screen runs on its own. Values come from the mockups;
-/// coin amounts are examples, and placeholders like [PRICE] stay as written.
+/// Fixtures for the mock backend (used when no `API_BASE_URL` is set) and
+/// for tests. Screens never read this directly: they go through the
+/// repositories in `lib/data/repositories/`.
 abstract final class MockData {
   // Signed-in person (Kemi in the onboarding and profile mockups).
   static const firstName = 'Kemi';
@@ -17,41 +16,8 @@ abstract final class MockData {
   static const phoneNumber = '+2348031234417';
   static const maskedPhone = '+234 803 ••• 4417';
   static const otpPrefill = '481';
-  static const resendSeconds = 42;
   static const verifiedNearbyLabel = '2,400 verified in Lagos';
 
-  // Basic info options.
-  static const genderOptions = ['Woman', 'Man', 'Another option'];
-  static const wantToMeetOptions = ['Women', 'Men', 'Everyone'];
-  static const hereForOptions = ['Friendship', 'Dating', 'Networking'];
-  static const monthNames = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-  ];
-
-  // Interests (Interests.dc.html, in order).
-  static const interests = [
-    'Afrobeats',
-    'Amapiano',
-    'Food spots',
-    'Tech',
-    'Tennis',
-    'Football',
-    'Art galleries',
-    'Road trips',
-    'Church',
-    'Fitness',
-    'Fashion',
-    'Startups',
-    'Nollywood',
-    'Cooking',
-    'Travel',
-    'Books',
-    'Gaming',
-    'Photography',
-    'Beach days',
-    'Comedy',
-  ];
   static const myInterests = {
     'Afrobeats',
     'Food spots',
@@ -60,13 +26,6 @@ abstract final class MockData {
     'Art galleries',
     'Road trips',
   };
-  static const minInterests = 3;
-  static const maxInterests = 10;
-
-  // Coins.
-  static const connectCost = 10;
-  static const messageCost = 1;
-  static const inviteReward = 20;
 
   /// Discover deck (Discover.dc.html shows Adaeze first).
   static const deck = [
@@ -78,7 +37,8 @@ abstract final class MockData {
       area: 'Lekki',
       city: 'Lekki, Lagos',
       distanceKm: 3,
-      colors: OrbitGradients.violetMagenta,
+      palette: 0,
+      online: true,
       bio: 'Looking for someone to argue about films with over suya. '
           'Weekend art fairs are my thing.',
       lookingFor: 'Dating and friends',
@@ -96,7 +56,8 @@ abstract final class MockData {
       area: 'Yaba',
       city: 'Yaba, Lagos',
       distanceKm: 2,
-      colors: OrbitGradients.tealViolet,
+      palette: 1,
+      online: true,
       bio: 'Building things by day, five-a-side by night. Ask me about '
           'the best amala in Yaba.',
       lookingFor: 'Friendship',
@@ -114,7 +75,7 @@ abstract final class MockData {
       area: 'Ikoyi',
       city: 'Ikoyi, Lagos',
       distanceKm: 3,
-      colors: OrbitGradients.magentaOrange,
+      palette: 2,
       bio: 'Thrift queen. Beach days and road trips with a good playlist.',
       lookingFor: 'Dating',
       nationality: 'Ghanaian',
@@ -125,9 +86,6 @@ abstract final class MockData {
     ),
   ];
 
-  static Person personById(String? id) =>
-      deck.firstWhere((p) => p.id == id, orElse: () => deck.first);
-
   static const filterChips = [
     'Age 25–34',
     'Within 10 km',
@@ -136,109 +94,125 @@ abstract final class MockData {
   ];
 
   static const nearby = [
-    (name: 'Ada', age: 26, km: 1, initial: 'A', colors: OrbitGradients.violetMagenta),
-    (name: 'Tobi', age: 29, km: 2, initial: 'T', colors: OrbitGradients.tealViolet),
-    (name: 'Zara', age: 24, km: 3, initial: 'Z', colors: OrbitGradients.magentaOrange),
+    PersonSummary(id: 'ada', name: 'Ada', age: 26, distanceKm: 1, palette: 0),
+    PersonSummary(id: 'tobi', name: 'Tobi', age: 29, distanceKm: 2, palette: 1),
+    PersonSummary(id: 'zara', name: 'Zara', age: 24, distanceKm: 3, palette: 2),
   ];
 
   static const requests = [
-    (name: 'Tolu', age: 31, meta: '4 km · Tech, Tennis', colors: OrbitGradients.tealViolet),
-    (name: 'Funmi', age: 27, meta: '6 km · Food spots, Art', colors: OrbitGradients.magentaOrange),
+    PersonSummary(
+      id: 'tolu',
+      name: 'Tolu',
+      age: 31,
+      subtitle: '4 km · Tech, Tennis',
+      palette: 1,
+    ),
+    PersonSummary(
+      id: 'funmi',
+      name: 'Funmi',
+      age: 27,
+      subtitle: '6 km · Food spots, Art',
+      palette: 2,
+    ),
   ];
 
   static const sent = [
-    (name: 'Zara', age: 24, meta: 'Sent 2 days ago', colors: OrbitGradients.magentaOrange),
-    (name: 'Kunle', age: 30, meta: 'Sent 4 days ago', colors: OrbitGradients.goldMagenta),
-    (name: 'Nneka', age: 26, meta: 'Sent 6 days ago', colors: OrbitGradients.tealViolet),
+    PersonSummary(
+      id: 'zara',
+      name: 'Zara',
+      age: 24,
+      subtitle: 'Sent 2 days ago',
+      palette: 2,
+    ),
+    PersonSummary(
+      id: 'kunle',
+      name: 'Kunle',
+      age: 30,
+      subtitle: 'Sent 4 days ago',
+      palette: 3,
+    ),
+    PersonSummary(
+      id: 'nneka',
+      name: 'Nneka',
+      age: 26,
+      subtitle: 'Sent 6 days ago',
+      palette: 1,
+    ),
   ];
 
-  static const recentlyConnected = [
-    (name: 'Adaeze', colors: OrbitGradients.violetMagenta),
-    (name: 'Ife', colors: OrbitGradients.tealViolet),
-    (name: 'Bisi', colors: OrbitGradients.goldMagenta),
-    (name: 'Dayo', colors: OrbitGradients.magentaOrange),
+  static const connected = [
+    PersonSummary(id: 'adaeze', name: 'Adaeze', palette: 0, online: true),
+    PersonSummary(id: 'ife', name: 'Ife', palette: 1, online: true),
+    PersonSummary(id: 'bisi', name: 'Bisi', palette: 3),
+    PersonSummary(id: 'dayo', name: 'Dayo', palette: 2),
   ];
 
-  static const chats = [
-    ChatPreview('Adaeze', 'Saturday works! What time are you free?', '22:51',
-        OrbitGradients.violetMagenta, unread: 2, online: true),
-    ChatPreview('Ife', "Haha, that's exactly what I said", '21:10',
-        OrbitGradients.tealViolet, online: true),
-    ChatPreview('Bisi', 'You: See you at the gallery', 'Tue',
-        OrbitGradients.goldMagenta),
-    ChatPreview('Dayo', 'Voice notes are coming soon, right?', 'Mon',
-        OrbitGradients.magentaOrange),
-    ChatPreview('Tolu', 'Connected. Say hello!', 'Sun',
-        OrbitGradients.tealViolet),
-  ];
+  /// Chat list, timed relative to [now] so labels look current.
+  static List<ChatPreview> chats(DateTime now) {
+    DateTime ago(Duration d) => now.subtract(d);
+    return [
+      ChatPreview(
+        personId: 'adaeze',
+        name: 'Adaeze',
+        lastMessage: 'Saturday works! What time are you free?',
+        lastAt: ago(const Duration(minutes: 8)),
+        palette: 0,
+        unread: 2,
+        online: true,
+      ),
+      ChatPreview(
+        personId: 'ife',
+        name: 'Ife',
+        lastMessage: "Haha, that's exactly what I said",
+        lastAt: ago(const Duration(hours: 2)),
+        palette: 1,
+        online: true,
+      ),
+      ChatPreview(
+        personId: 'bisi',
+        name: 'Bisi',
+        lastMessage: 'You: See you at the gallery',
+        lastAt: ago(const Duration(days: 2)),
+        palette: 3,
+      ),
+      ChatPreview(
+        personId: 'dayo',
+        name: 'Dayo',
+        lastMessage: 'Voice notes are coming soon, right?',
+        lastAt: ago(const Duration(days: 3)),
+        palette: 2,
+      ),
+      ChatPreview(
+        personId: 'tolu',
+        name: 'Tolu',
+        lastMessage: 'Connected. Say hello!',
+        lastAt: ago(const Duration(days: 4)),
+        palette: 1,
+      ),
+    ];
+  }
 
-  static const thread = [
-    (mine: false, text: 'Okay, your film photos are better than mine. Which camera?'),
-    (mine: true, text: 'An old Pentax my uncle gave me. Half the roll is always light leaks.'),
-    (mine: true, text: 'Art fair on Saturday? I hear the Lekki one is good this year.'),
-    (mine: false, text: 'Only if we get suya after. Non-negotiable.'),
-  ];
+  static List<ChatMessage> thread(DateTime now) {
+    const lines = [
+      (false, 'Okay, your film photos are better than mine. Which camera?'),
+      (true, 'An old Pentax my uncle gave me. Half the roll is always light leaks.'),
+      (true, 'Art fair on Saturday? I hear the Lekki one is good this year.'),
+      (false, 'Only if we get suya after. Non-negotiable.'),
+    ];
+    return [
+      for (var i = 0; i < lines.length; i++)
+        ChatMessage(
+          id: 'm$i',
+          mine: lines[i].$1,
+          text: lines[i].$2,
+          sentAt: now.subtract(Duration(minutes: 30 - i * 5)),
+        ),
+    ];
+  }
 
   static const icebreakers = [
     'Which Afrobeats song is on repeat for you right now?',
     "Best hike you've done near Lagos?",
     'Settle it: whose jollof wins?',
   ];
-}
-
-/// Someone in the Discover deck.
-class Person {
-  const Person({
-    required this.id,
-    required this.name,
-    required this.age,
-    required this.job,
-    required this.area,
-    required this.city,
-    required this.distanceKm,
-    required this.colors,
-    required this.bio,
-    required this.lookingFor,
-    required this.nationality,
-    required this.religion,
-    required this.languages,
-    required this.interests,
-    required this.sharedCount,
-  });
-
-  final String id;
-  final String name;
-  final int age;
-  final String job;
-  final String area;
-  final String city;
-  final int distanceKm;
-  final List<Color> colors;
-  final String bio;
-  final String lookingFor;
-  final String nationality;
-  final String religion;
-  final String languages;
-  final List<String> interests;
-  final int sharedCount;
-
-  String get initial => name[0];
-}
-
-class ChatPreview {
-  const ChatPreview(
-    this.name,
-    this.last,
-    this.time,
-    this.colors, {
-    this.unread = 0,
-    this.online = false,
-  });
-
-  final String name;
-  final String last;
-  final String time;
-  final List<Color> colors;
-  final int unread;
-  final bool online;
 }

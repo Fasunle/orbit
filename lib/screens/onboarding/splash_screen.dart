@@ -1,7 +1,9 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../router/routes.dart';
+import '../../state/session.dart';
 import '../../theme/text_styles.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common/orbit_icons.dart';
@@ -10,33 +12,48 @@ import '../../widgets/neon/neon.dart';
 
 /// Screen 8 · Splash (Splash.dc.html).
 ///
-/// On app start the bar fills and the app moves on to Welcome. Opened from
-/// the gallery ([autoAdvance] false) it holds at 60%, as in the mockup.
-class SplashScreen extends StatefulWidget {
+/// App entry. Restores the session while the bar fills, then moves on:
+/// signed out to Welcome, mid sign-up to Basic info, set up to Discover.
+/// If the session can't be checked (offline) it offers a retry.
+/// Opened from the gallery ([autoAdvance] false) it holds at 60%.
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key, this.autoAdvance = true});
 
   final bool autoAdvance;
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen>
+class _SplashScreenState extends ConsumerState<SplashScreen>
     with SingleTickerProviderStateMixin {
   late final AnimationController _progress = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1800),
     value: widget.autoAdvance ? 0 : 0.6,
   );
+  bool _barDone = false;
 
   @override
   void initState() {
     super.initState();
     if (widget.autoAdvance) {
       _progress.forward().whenCompleteOrCancel(() {
-        if (mounted) context.go(Routes.welcome);
+        _barDone = true;
+        _maybeLeave();
       });
     }
+  }
+
+  void _maybeLeave() {
+    if (!mounted || !_barDone || !widget.autoAdvance) return;
+    final session = ref.read(sessionProvider).value;
+    if (session == null) return;
+    context.go(switch (session.status) {
+      SessionStatus.signedOut => Routes.welcome,
+      SessionStatus.onboarding => Routes.basicInfo,
+      SessionStatus.active => Routes.discover,
+    });
   }
 
   @override
@@ -47,6 +64,8 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(sessionProvider, (_, _) => _maybeLeave());
+    final failed = widget.autoAdvance && ref.watch(sessionProvider).hasError;
     return OrbitScreen(
       padding: const EdgeInsets.fromLTRB(24, 20, 24, 40),
       gap: 16,
@@ -97,17 +116,34 @@ class _SplashScreenState extends State<SplashScreen>
         Column(
           spacing: 10,
           children: [
-            Semantics(
-              label: 'Loading',
-              child: AnimatedBuilder(
-                animation: _progress,
-                builder: (context, _) => _ProgressBar(value: _progress.value),
+            if (failed) ...[
+              Text(
+                "Can't reach ORBIT right now.",
+                style: OrbitText.body(size: 13, color: OrbitColors.muted),
               ),
-            ),
-            Text(
-              'Every profile photo and location verified',
-              style: OrbitText.body(size: 11, color: OrbitColors.muted),
-            ),
+              SizedBox(
+                width: 180,
+                child: NeonButton(
+                  label: 'Try again',
+                  height: 48,
+                  onPressed: () =>
+                      ref.read(sessionProvider.notifier).retry(),
+                ),
+              ),
+            ] else ...[
+              Semantics(
+                label: 'Loading',
+                child: AnimatedBuilder(
+                  animation: _progress,
+                  builder: (context, _) =>
+                      _ProgressBar(value: _progress.value),
+                ),
+              ),
+              Text(
+                'Every profile photo and location verified',
+                style: OrbitText.body(size: 11, color: OrbitColors.muted),
+              ),
+            ],
           ],
         ),
       ],

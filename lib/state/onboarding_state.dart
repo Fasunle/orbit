@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/constants/app_constants.dart';
 import '../data/mock_data.dart';
 
 /// What the person has entered during sign-up so far.
@@ -87,11 +88,12 @@ class OnboardingController extends Notifier<OnboardingDraft> {
     state = state.copyWith(hereFor: next);
   }
 
-  /// Adds or removes an interest. Adding stops at [MockData.maxInterests].
+  /// Adds or removes an interest. Adding stops at
+  /// [AppConstants.maxInterests].
   void toggleInterest(String value) {
     final next = {...state.interests};
     if (!next.remove(value)) {
-      if (next.length >= MockData.maxInterests) return;
+      if (next.length >= AppConstants.maxInterests) return;
       next.add(value);
     }
     state = state.copyWith(interests: next);

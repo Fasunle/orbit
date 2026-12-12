@@ -2,7 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/mock_data.dart';
+import '../../core/constants/app_constants.dart';
+import '../../models/models.dart';
+import '../../state/data_providers.dart';
+import '../../widgets/common/async_view.dart';
 import '../../router/routes.dart';
 import '../../state/app_state.dart';
 import '../../theme/css_gradient.dart';
@@ -27,10 +30,13 @@ class DiscoverScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final index = ref.watch(deckProvider);
-    if (index >= MockData.deck.length) return const EmptyDiscoverScreen();
-    final person = MockData.deck[index];
+    final deck = ref.watch(deckProvider);
+    if (deck.hasValue && deck.requireValue.isEmpty) {
+      return const EmptyDiscoverScreen();
+    }
+    final person = deck.value?.firstOrNull;
     final coins = ref.watch(coinsProvider);
+    final chips = filterChipLabels(ref.watch(filtersProvider));
 
     return TabScreen(
       tab: OrbitTab.discover,
@@ -61,13 +67,13 @@ class DiscoverScreen extends ConsumerWidget {
           child: ListView(
             scrollDirection: Axis.horizontal,
             children: [
-              for (var i = 0; i < MockData.filterChips.length; i++)
+              for (var i = 0; i < chips.length; i++)
                 Padding(
                   padding: const EdgeInsets.only(right: 6),
                   child: GestureDetector(
                     onTap: () => context.push(Routes.filters),
                     child: TagPill(
-                      MockData.filterChips[i],
+                      chips[i],
                       height: 32,
                       fontSize: 12,
                       weight: i == 0 ? FontWeight.w600 : FontWeight.w400,
@@ -81,19 +87,27 @@ class DiscoverScreen extends ConsumerWidget {
           ),
         ),
         Expanded(
-          child: GestureDetector(
-            onTap: () => context.push('${Routes.profile}?id=${person.id}'),
-            child: PersonCard(person: person),
-          ),
+          child: person == null
+              ? AsyncView(
+                  value: deck,
+                  onRetry: () => ref.read(deckProvider.notifier).refresh(),
+                  data: (_) => const SizedBox.shrink(),
+                )
+              : GestureDetector(
+                  onTap: () =>
+                      context.push('${Routes.profile}?id=${person.id}'),
+                  child: PersonCard(person: person),
+                ),
         ),
-        Row(
+        if (person != null)
+          Row(
           mainAxisAlignment: MainAxisAlignment.center,
           spacing: 14,
           children: [
             _RoundAction(
               icon: Icons.close_rounded,
               label: 'Pass',
-              onTap: () => ref.read(deckProvider.notifier).next(),
+              onTap: () => ref.read(deckProvider.notifier).pass(person.id),
             ),
             ConnectButton(
               label: 'Connect',
@@ -106,7 +120,7 @@ class DiscoverScreen extends ConsumerWidget {
               label: 'Save for later',
               onTap: () {
                 showOrbitToast(context, '${person.name} saved for later');
-                ref.read(deckProvider.notifier).next();
+                ref.read(deckProvider.notifier).saveForLater(person.id);
               },
             ),
           ],
@@ -115,6 +129,14 @@ class DiscoverScreen extends ConsumerWidget {
     );
   }
 }
+
+/// Short labels for the active filters, shown above the deck.
+List<String> filterChipLabels(DiscoveryFilters f) => [
+      'Age ${f.minAge}–${f.maxAge}',
+      'Within ${f.distanceKm} km',
+      f.showMe,
+      ...f.lookingFor,
+    ];
 
 /// The big Discover card.
 class PersonCard extends StatelessWidget {
@@ -241,7 +263,7 @@ class ConnectButton extends StatelessWidget {
         horizontalPadding: 24,
         onPressed: onPressed,
         trailing: const TagPill(
-          '${MockData.connectCost}',
+          '${AppConstants.connectCost}',
           height: 26,
           fontSize: 12,
           color: OrbitColors.gold,

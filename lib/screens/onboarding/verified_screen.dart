@@ -1,22 +1,29 @@
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../router/routes.dart';
+import '../../state/auth_flow.dart';
+import '../../state/onboarding_state.dart';
+import '../../state/session.dart';
 import '../../theme/text_styles.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common/kit.dart';
 import '../../widgets/common/orbit_screen.dart';
 import '../../widgets/neon/neon.dart';
 
-/// Screen 38 · You're verified (Verified.dc.html).
-class VerifiedScreen extends StatelessWidget {
+/// Screen 38 · You're verified (Verified.dc.html). The last sign-up step:
+/// continuing saves the profile and unlocks the app.
+class VerifiedScreen extends ConsumerWidget {
   const VerifiedScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final draft = ref.watch(onboardingProvider);
+    final age = ageOn(draft.birthday, DateTime.now());
     return OrbitScreen(
       padding: const EdgeInsets.fromLTRB(20, 40, 20, 32),
       gap: 16,
@@ -117,7 +124,7 @@ class VerifiedScreen extends StatelessWidget {
                     children: [
                       const Avatar('K', size: 36),
                       Text(
-                        'Kehinde, 28',
+                        '${draft.firstName}, $age',
                         style: OrbitText.body(weight: FontWeight.w600),
                       ),
                       const VerifiedBadge(),
@@ -130,7 +137,13 @@ class VerifiedScreen extends StatelessWidget {
         ),
         NeonButton(
           label: "See who's nearby",
-          onPressed: () => context.go(Routes.nearby),
+          onPressed: () async {
+            final ok = await runGuarded(
+              context,
+              () => ref.read(sessionProvider.notifier).completeOnboarding(),
+            );
+            if (ok && context.mounted) context.go(Routes.nearby);
+          },
         ),
       ],
     );

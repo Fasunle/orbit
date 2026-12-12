@@ -2,8 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/text_styles.dart';
 import '../../theme/tokens.dart';
+import '../neon/pressable.dart';
 
-/// Secondary button: 52 high, radius 26, 1 px #3B3766 border, Inter 600 14.
+/// Secondary button: dark glass with a cool cyan-to-violet hairline edge.
+/// Pass [borderColor] for a solid edge (for example red on destructive
+/// actions).
 class SecondaryButton extends StatelessWidget {
   const SecondaryButton({
     super.key,
@@ -26,35 +29,65 @@ class SecondaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final r = BorderRadius.circular(height / 2);
+    final r = BorderRadius.circular(OrbitRadii.buttonCore);
+    final hairline = borderColor == OrbitColors.border2;
     return Semantics(
       button: true,
-      child: Material(
-        color: background,
-        shape: RoundedRectangleBorder(
-          borderRadius: r,
-          side: BorderSide(color: borderColor),
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onPressed,
-          child: SizedBox(
-            height: height,
-            width: double.infinity,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: 8,
-              children: [
-                ?leading,
-                Text(
-                  label,
-                  style: OrbitText.body(
-                    weight: FontWeight.w600,
-                    color: foreground,
-                  ),
-                ),
-              ],
+      enabled: onPressed != null,
+      child: Pressable(
+        onTap: onPressed,
+        builder: (context, pressed, child) => Container(
+          // Outer box paints the gradient edge; inner box the glass.
+          padding: const EdgeInsets.all(1),
+          decoration: BoxDecoration(
+            borderRadius: r,
+            color: hairline ? null : borderColor,
+            gradient: hairline
+                ? const LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Color(0x9922E4FF),
+                      Color(0x553B3766),
+                      Color(0x997B5CFF),
+                    ],
+                  )
+                : null,
+          ),
+          child: Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(OrbitRadii.buttonCore - 1),
+              color: background.a == 0 ? null : background,
+              gradient: background.a == 0
+                  ? LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: pressed
+                          ? const [Color(0xFF1A1838), Color(0xFF12102A)]
+                          : const [Color(0xFF1C1A3C), Color(0xFF0F0E24)],
+                    )
+                  : null,
             ),
+            child: child,
+          ),
+        ),
+        child: SizedBox(
+          height: height - 2,
+          width: double.infinity,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: 8,
+            children: [
+              ?leading,
+              Text(
+                label,
+                style: OrbitText.body(
+                  weight: FontWeight.w600,
+                  letterSpacing: 0.3,
+                  color: foreground,
+                ),
+              ),
+            ],
           ),
         ),
       ),

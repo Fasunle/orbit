@@ -2,9 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/mock_data.dart';
+import '../../data/repositories/connections_repository.dart';
 import '../../router/routes.dart';
 import '../../state/app_state.dart';
+import '../../state/auth_flow.dart';
+import '../../state/data_providers.dart';
+import '../../widgets/common/async_view.dart';
 import '../../theme/text_styles.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common/kit.dart';
@@ -20,27 +23,28 @@ class ConnectionsScreen extends ConsumerStatefulWidget {
 
 class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
   int _tab = 0;
-  late final _requests = [...MockData.requests];
-  late final _connected = [...MockData.recentlyConnected];
 
-  void _accept(int i) {
-    final r = _requests[i];
-    setState(() {
-      _requests.removeAt(i);
-      _connected.insert(0, (name: r.name, colors: r.colors));
-    });
-    context.push(Routes.connected);
+  Future<void> _accept(String id) async {
+    final ok = await runGuarded(
+      context,
+      () => ref.read(connectionsProvider.notifier).accept(id),
+    );
+    if (ok && mounted) context.push('${Routes.connected}?id=$id');
   }
 
-  void _decline(int i) {
-    final name = _requests[i].name;
-    setState(() => _requests.removeAt(i));
-    showOrbitToast(context, 'Request from $name declined');
+  Future<void> _decline(String id, String name) async {
+    final ok = await runGuarded(
+      context,
+      () => ref.read(connectionsProvider.notifier).decline(id),
+    );
+    if (ok && mounted) showOrbitToast(context, 'Request from $name declined');
   }
 
   @override
   Widget build(BuildContext context) {
     final coins = ref.watch(coinsProvider);
+    final data = ref.watch(connectionsProvider);
+    final o = data.value;
     return TabScreen(
       tab: OrbitTab.connections,
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
@@ -57,55 +61,55 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
         ),
         Segmented(
           labels: [
-            'Requests · ${_requests.length}',
-            'Sent · ${MockData.sent.length}',
+            o == null ? 'Requests' : 'Requests · ${o.requests.length}',
+            o == null ? 'Sent' : 'Sent · ${o.sent.length}',
             'Connected',
           ],
           index: _tab,
           onChanged: (i) => setState(() => _tab = i),
         ),
-        ...switch (_tab) {
-          0 => _requestsTab(),
-          1 => _sentTab(),
-          _ => _connectedTab(),
-        },
+        if (o == null)
+          AsyncView(
+            value: data,
+            expand: false,
+            onRetry: () => ref.invalidate(connectionsProvider),
+            data: (_) => const SizedBox.shrink(),
+          )
+        else
+          ...switch (_tab) {
+            0 => _requestsTab(o),
+            1 => _sentTab(o),
+            _ => _connectedTab(o),
+          },
       ],
     );
   }
 
-  List<Widget> _requestsTab() => [
+  List<Widget> _requestsTab(ConnectionsOverview o) => [
         const SectionLabel('Wants to connect with you'),
-        if (_requests.isEmpty)
+        if (o.requests.isEmpty)
           Text(
             'No new requests right now.',
             style: OrbitText.body(color: OrbitColors.muted),
           ),
-        for (var i = 0; i < _requests.length; i++)
+        for (final r in o.requests)
           NeonCard(
             padding: const EdgeInsets.all(12),
             child: Row(
               spacing: 12,
               children: [
-                GlowAvatar(
-                  initial: _requests[i].name[0],
-                  colors: _requests[i].colors,
-                ),
-                Expanded(
-                  child: _NameMeta(
-                    '${_requests[i].name}, ${_requests[i].age}',
-                    _requests[i].meta,
-                  ),
-                ),
+                GlowAvatar(initial: r.initial, colors: r.colors),
+                Expanded(child: _NameMeta(r.nameAndAge, r.subtitle)),
                 _CircleAction(
                   icon: Icons.close_rounded,
                   label: 'Decline',
-                  onTap: () => _decline(i),
+                  onTap: () => _decline(r.id, r.name),
                 ),
                 _CircleAction(
                   icon: Icons.check_rounded,
                   label: 'Accept',
                   filled: true,
-                  onTap: () => _accept(i),
+                  onTap: () => _accept(r.id),
                 ),
               ],
             ),
@@ -144,19 +148,20 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
           height: 86,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            itemCount: _connected.length,
+            itemCount: o.connected.length,
             separatorBuilder: (_, _) => const SizedBox(width: 14),
             itemBuilder: (context, i) => GestureDetector(
-              onTap: () => context.push(Routes.chat),
+              onTap: () =>
+                  context.push('${Routes.chat}?id=${o.connected[i].id}'),
               child: Column(
                 spacing: 6,
                 children: [
                   GlowAvatar(
-                    initial: _connected[i].name[0],
+                    initial: o.connected[i].initial,
                     size: 60,
-                    colors: _connected[i].colors,
+                    colors: o.connected[i].colors,
                   ),
-                  Text(_connected[i].name, style: OrbitText.body(size: 12)),
+                  Text(o.connected[i].name, style: OrbitText.body(size: 12)),
                 ],
               ),
             ),
@@ -164,16 +169,16 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
         ),
       ];
 
-  List<Widget> _sentTab() => [
+  List<Widget> _sentTab(ConnectionsOverview o) => [
         const SectionLabel('Waiting for a reply'),
-        for (final s in MockData.sent)
+        for (final s in o.sent)
           NeonCard(
             padding: const EdgeInsets.all(12),
             child: Row(
               spacing: 12,
               children: [
-                GlowAvatar(initial: s.name[0], colors: s.colors),
-                Expanded(child: _NameMeta('${s.name}, ${s.age}', s.meta)),
+                GlowAvatar(initial: s.initial, colors: s.colors),
+                Expanded(child: _NameMeta(s.nameAndAge, s.subtitle)),
                 const TagPill(
                   'Pending',
                   height: 26,
@@ -189,14 +194,14 @@ class _ConnectionsScreenState extends ConsumerState<ConnectionsScreen> {
         ),
       ];
 
-  List<Widget> _connectedTab() => [
-        for (final c in _connected)
+  List<Widget> _connectedTab(ConnectionsOverview o) => [
+        for (final c in o.connected)
           TapCard(
-            onTap: () => context.push(Routes.chat),
+            onTap: () => context.push('${Routes.chat}?id=${c.id}'),
             child: Row(
               spacing: 12,
               children: [
-                Avatar(c.name[0], colors: c.colors),
+                Avatar(c.initial, colors: c.colors),
                 Expanded(
                   child: Text(
                     c.name,

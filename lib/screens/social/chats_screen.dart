@@ -2,7 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/mock_data.dart';
+import '../../models/models.dart';
+import '../../state/data_providers.dart';
+import '../../widgets/common/async_view.dart';
 import '../../router/routes.dart';
 import '../../state/app_state.dart';
 import '../../theme/text_styles.dart';
@@ -34,8 +36,9 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
   Widget build(BuildContext context) {
     final coins = ref.watch(coinsProvider);
     final q = _q.trim().toLowerCase();
+    final chats = ref.watch(chatsProvider);
     final shown = [
-      for (final c in MockData.chats)
+      for (final c in chats.value ?? const <ChatPreview>[])
         if (q.isEmpty || c.name.toLowerCase().contains(q)) c,
     ];
     return TabScreen(
@@ -62,11 +65,25 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
           prefix: OrbitIcons.search(),
           onChanged: (v) => setState(() => _q = v),
         ),
+        if (!chats.hasValue)
+          AsyncView(
+            value: chats,
+            expand: false,
+            onRetry: () => ref.invalidate(chatsProvider),
+            data: (_) => const SizedBox.shrink(),
+          )
+        else if (shown.isEmpty)
+          Text(
+            q.isEmpty
+                ? 'No chats yet. Connect with someone to start one.'
+                : 'No chats match “$_q”.',
+            style: OrbitText.body(color: OrbitColors.muted),
+          ),
         Column(
           children: [
             for (final c in shown)
               InkWell(
-                onTap: () => context.push(Routes.chat),
+                onTap: () => context.push('${Routes.chat}?id=${c.personId}'),
                 borderRadius: BorderRadius.circular(14),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 68),
@@ -76,7 +93,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
                       Stack(
                         children: [
                           GlowAvatar(
-                            initial: c.name[0],
+                            initial: c.initial,
                             size: 52,
                             colors: c.colors,
                           ),
@@ -115,7 +132,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
                               ),
                             ),
                             Text(
-                              c.last,
+                              c.lastMessage,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: OrbitText.body(
@@ -133,7 +150,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
                         spacing: 6,
                         children: [
                           Text(
-                            c.time,
+                            chatTimeLabel(c.lastAt),
                             style: OrbitText.body(
                               size: 11,
                               color: OrbitColors.muted,

@@ -1,7 +1,10 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../router/routes.dart';
+import '../../state/data_providers.dart';
+import '../../state/session.dart';
 import '../../theme/css_gradient.dart';
 import '../../theme/text_styles.dart';
 import '../../theme/tokens.dart';
@@ -12,8 +15,9 @@ import '../../widgets/common/secondary_button.dart';
 import '../../widgets/neon/neon.dart';
 
 /// Screen 19 · Connection accepted (Connected.dc.html).
-class ConnectedScreen extends StatelessWidget {
-  const ConnectedScreen({super.key});
+class ConnectedScreen extends ConsumerWidget {
+  const ConnectedScreen({super.key, required this.personId});
+  final String personId;
 
   static const _sparks = [
     (40.0, 120.0, 8.0, OrbitColors.cyan),
@@ -26,7 +30,11 @@ class ConnectedScreen extends StatelessWidget {
   ];
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final person = ref.watch(personProvider(personId)).value;
+    final them = person?.name ?? '';
+    final me = ref.watch(sessionProvider).value?.user?.firstName ?? '';
+    final shared = person?.interests.take(2).join(' and ');
     final width = MediaQuery.sizeOf(context).width;
     final k = width / 390;
     return OrbitScreen(
@@ -82,16 +90,19 @@ class ConnectedScreen extends StatelessWidget {
                 offset: const Offset(-48, 0),
                 child: Transform.rotate(
                   angle: -0.157,
-                  child: const _PhotoCard('K', OrbitGradients.tealViolet),
+                  child: _PhotoCard(
+                    me.isEmpty ? '?' : me[0],
+                    OrbitGradients.tealViolet,
+                  ),
                 ),
               ),
               Transform.translate(
                 offset: const Offset(48, 0),
                 child: Transform.rotate(
                   angle: 0.14,
-                  child: const _PhotoCard(
-                    'A',
-                    OrbitGradients.violetMagenta,
+                  child: _PhotoCard(
+                    them.isEmpty ? '·' : them[0],
+                    person?.colors ?? OrbitGradients.violetMagenta,
                     shadow: true,
                   ),
                 ),
@@ -124,15 +135,17 @@ class ConnectedScreen extends StatelessWidget {
         ),
         const SizedBox(height: 10),
         Text(
-          'Adaeze accepted. You both love Afrobeats and new food spots, so '
-          'you already have something to talk about.',
+          shared == null || shared.isEmpty
+              ? '$them accepted. Say hello while it’s fresh.'
+              : '$them accepted. They’re into $shared, so you already '
+                  'have something to talk about.',
           textAlign: TextAlign.center,
           style: OrbitText.body(height: 1.5, color: OrbitColors.muted),
         ),
         const Spacer(),
         NeonButton(
           label: 'Say hello',
-          onPressed: () => context.push(Routes.sayHi),
+          onPressed: () => context.push('${Routes.sayHi}?id=$personId'),
         ),
         const SizedBox(height: 10),
         SecondaryButton(

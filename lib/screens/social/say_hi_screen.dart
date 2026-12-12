@@ -1,8 +1,10 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/mock_data.dart';
 import '../../router/routes.dart';
+import '../../state/data_providers.dart';
+import '../../state/session.dart';
 import '../../theme/text_styles.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common/kit.dart';
@@ -11,14 +13,15 @@ import '../../widgets/neon/neon.dart';
 import 'chat_screen.dart';
 
 /// Screen 39 · New connection: say hi (SayHi.dc.html).
-class SayHiScreen extends StatefulWidget {
-  const SayHiScreen({super.key});
+class SayHiScreen extends ConsumerStatefulWidget {
+  const SayHiScreen({super.key, required this.personId});
+  final String personId;
 
   @override
-  State<SayHiScreen> createState() => _SayHiScreenState();
+  ConsumerState<SayHiScreen> createState() => _SayHiScreenState();
 }
 
-class _SayHiScreenState extends State<SayHiScreen> {
+class _SayHiScreenState extends ConsumerState<SayHiScreen> {
   final _msg = TextEditingController();
 
   @override
@@ -30,13 +33,19 @@ class _SayHiScreenState extends State<SayHiScreen> {
   void _send(String text) {
     if (text.trim().isEmpty) return;
     context.pushReplacement(
-      Routes.chat,
+      '${Routes.chat}?id=${widget.personId}',
       extra: text.trim(),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final person = ref.watch(personProvider(widget.personId)).value;
+    final them = person?.name ?? '';
+    final me = ref.watch(sessionProvider).value?.user?.firstName ?? '';
+    final shared = person?.interests.take(3).join(', ');
+    final icebreakers =
+        ref.watch(icebreakersProvider(widget.personId)).value ?? const [];
     return OrbitScreen(
       gap: 14,
       children: [
@@ -56,8 +65,8 @@ class _SayHiScreenState extends State<SayHiScreen> {
                 children: [
                   NeonGlow(
                     borderRadius: BorderRadius.circular(46),
-                    child: const GlowAvatar(
-                      initial: 'K',
+                    child: GlowAvatar(
+                      initial: me.isEmpty ? '?' : me[0],
                       size: 92,
                       glow: false,
                       fontSize: 38,
@@ -68,12 +77,12 @@ class _SayHiScreenState extends State<SayHiScreen> {
                     child: NeonGlow(
                       borderRadius: BorderRadius.circular(46),
                       delay: const Duration(milliseconds: 1500),
-                      child: const GlowAvatar(
-                        initial: 'A',
+                      child: GlowAvatar(
+                        initial: them.isEmpty ? '·' : them[0],
                         size: 92,
                         glow: false,
                         fontSize: 38,
-                        colors: OrbitGradients.tealViolet,
+                        colors: person?.colors ?? OrbitGradients.tealViolet,
                       ),
                     ),
                   ),
@@ -102,13 +111,15 @@ class _SayHiScreenState extends State<SayHiScreen> {
             ],
           ),
         ),
-        const ShimmerHeading(
-          [ShimmerSpan('You and Ada are connected')],
+        ShimmerHeading(
+          [ShimmerSpan('You and $them are connected')],
           size: 20,
           textAlign: TextAlign.center,
         ),
         Text(
-          'You both like Afrobeats, jollof debates and weekend hikes.',
+          shared == null || shared.isEmpty
+              ? 'Say hello and see where it goes.'
+              : 'They’re into $shared.',
           textAlign: TextAlign.center,
           style: OrbitText.body(size: 13, color: OrbitColors.muted),
         ),
@@ -131,7 +142,7 @@ class _SayHiScreenState extends State<SayHiScreen> {
               spacing: 10,
               children: [
                 const SectionLabel('Start with an icebreaker'),
-                for (final q in MockData.icebreakers)
+                for (final q in icebreakers)
                   TapCard(
                     radius: 14,
                     padding: const EdgeInsets.symmetric(
@@ -146,19 +157,9 @@ class _SayHiScreenState extends State<SayHiScreen> {
           ),
         ),
         const Spacer(),
-        Row(
-          spacing: 8,
-          children: [
-            const TypingDots(size: 6),
-            Text(
-              'Ada is typing',
-              style: OrbitText.body(size: 12, color: OrbitColors.muted),
-            ),
-          ],
-        ),
         MessageComposer(
           controller: _msg,
-          hint: 'Say hi to Ada',
+          hint: them.isEmpty ? 'Say hi' : 'Say hi to $them',
           height: 52,
           onSend: _send,
         ),

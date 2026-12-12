@@ -2,9 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/mock_data.dart';
+import '../../core/constants/app_constants.dart';
+import '../../data/repositories/connections_repository.dart';
+import '../../models/models.dart';
 import '../../router/routes.dart';
 import '../../state/app_state.dart';
+import '../../state/auth_flow.dart';
+import '../../state/data_providers.dart';
+import '../../widgets/common/async_view.dart';
 import '../../theme/css_gradient.dart';
 import '../../theme/text_styles.dart';
 import '../../theme/tokens.dart';
@@ -23,9 +28,8 @@ class ConnectConfirmScreen extends ConsumerStatefulWidget {
 }
 
 class _ConnectConfirmScreenState extends ConsumerState<ConnectConfirmScreen> {
-  final _note = TextEditingController(
-    text: 'Fellow Afrobeats fan! Have you tried the new spot in Yaba?',
-  );
+  final _note = TextEditingController();
+  bool _sending = false;
 
   @override
   void dispose() {
@@ -33,21 +37,51 @@ class _ConnectConfirmScreenState extends ConsumerState<ConnectConfirmScreen> {
     super.dispose();
   }
 
-  void _send(Person p) {
-    final ok = ref.read(coinsProvider.notifier).spend(MockData.connectCost);
-    if (!ok) {
+  Future<void> _send(Person p) async {
+    if (_sending) return;
+    final coins = ref.read(coinsProvider.notifier);
+    if (!coins.spend(AppConstants.connectCost)) {
       context.pushReplacement(Routes.outOfCoins);
       return;
     }
-    ref.read(deckProvider.notifier).next();
+    setState(() => _sending = true);
+    var balance = -1;
+    final ok = await runGuarded(context, () async {
+      balance =
+          await ref.read(connectionsRepositoryProvider).requestConnect(p.id);
+    });
+    if (!mounted) return;
+    setState(() => _sending = false);
+    if (!ok) {
+      coins.add(AppConstants.connectCost);
+      return;
+    }
+    // The server's balance wins when it sends one.
+    if (balance >= 0) coins.set(balance);
+    ref.read(deckProvider.notifier).connected(p.id);
+    ref.invalidate(connectionsProvider);
     showOrbitToast(context, 'Request sent to ${p.name}');
     goBack(context, Routes.discover);
   }
 
   @override
   Widget build(BuildContext context) {
-    final p = MockData.personById(widget.personId);
+    final id = widget.personId ?? 'adaeze';
+    final async = ref.watch(personProvider(id));
+    final p = async.value;
     final coins = ref.watch(coinsProvider);
+    if (p == null) {
+      return Scaffold(
+        backgroundColor: OrbitColors.bg,
+        body: SafeArea(
+          child: AsyncView(
+            value: async,
+            onRetry: () => ref.invalidate(personProvider(id)),
+            data: (_) => const SizedBox.shrink(),
+          ),
+        ),
+      );
+    }
     return Scaffold(
       backgroundColor: OrbitColors.bg,
       body: Stack(
@@ -191,12 +225,12 @@ class _ConnectConfirmScreenState extends ConsumerState<ConnectConfirmScreen> {
                         ],
                       ),
                       CostBanner(
-                        label: 'Costs ${MockData.connectCost} coins',
+                        label: 'Costs ${AppConstants.connectCost} coins',
                         trailing: 'You have $coins',
                       ),
                       Text(
                         "If ${p.name} doesn't accept within 7 days, your "
-                        '${MockData.connectCost} coins come back.',
+                        '${AppConstants.connectCost} coins come back.',
                         style: OrbitText.body(
                           size: 12,
                           height: 1.5,
@@ -204,7 +238,7 @@ class _ConnectConfirmScreenState extends ConsumerState<ConnectConfirmScreen> {
                         ),
                       ),
                       NeonButton(
-                        label: 'Send request · ${MockData.connectCost} coins',
+                        label: 'Send request · ${AppConstants.connectCost} coins',
                         onPressed: () => _send(p),
                       ),
                       LinkButton(

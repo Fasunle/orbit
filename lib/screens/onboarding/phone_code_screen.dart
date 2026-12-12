@@ -2,12 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/constants/app_constants.dart';
 import '../../data/mock_data.dart';
 import '../../router/routes.dart';
-import '../../services/auth_service.dart';
+import '../../data/repositories/auth_repository.dart';
+import '../../state/auth_flow.dart';
 import '../../theme/text_styles.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common/onboarding_header.dart';
@@ -28,13 +29,13 @@ class _PhoneCodeScreenState extends ConsumerState<PhoneCodeScreen> {
   final _code = TextEditingController(text: MockData.otpPrefill);
   final _focus = FocusNode();
   Timer? _timer;
-  int _secondsLeft = MockData.resendSeconds;
+  int _secondsLeft = AppConstants.resendSeconds;
 
   @override
   void initState() {
     super.initState();
     _code.addListener(() => setState(() {}));
-    _startCountdown(MockData.resendSeconds);
+    _startCountdown(AppConstants.resendSeconds);
   }
 
   void _startCountdown(int seconds) {
@@ -47,14 +48,20 @@ class _PhoneCodeScreenState extends ConsumerState<PhoneCodeScreen> {
   }
 
   Future<void> _resend() async {
-    await ref.read(authServiceProvider).sendCode(MockData.phoneNumber);
-    _startCountdown(60);
+    final ok = await runGuarded(
+      context,
+      () => ref.read(authRepositoryProvider).sendCode(MockData.phoneNumber),
+    );
+    if (ok) _startCountdown(60);
   }
 
-  Future<void> _verify() async {
-    final ok = await ref.read(authServiceProvider).verifyCode(_code.text);
-    if (ok && mounted) context.push(Routes.basicInfo);
-  }
+  Future<void> _verify() => completeSignIn(
+        context,
+        ref,
+        () => ref
+            .read(authRepositoryProvider)
+            .verifyCode(MockData.phoneNumber, _code.text),
+      );
 
   @override
   void dispose() {

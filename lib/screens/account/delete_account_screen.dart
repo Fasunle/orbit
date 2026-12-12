@@ -1,9 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../router/routes.dart';
 import '../../state/app_state.dart';
+import '../../state/auth_flow.dart';
+import '../../state/session.dart';
 import '../../theme/text_styles.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common/kit.dart';
@@ -58,7 +59,12 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
         ],
       ),
     );
-    if (ok == true && mounted) context.go(Routes.welcome);
+    if (ok != true || !mounted) return;
+    // On success the session signs out and the router opens Welcome.
+    await runGuarded(
+      context,
+      () => ref.read(sessionProvider.notifier).deleteAccount(reason: _why),
+    );
   }
 
   @override

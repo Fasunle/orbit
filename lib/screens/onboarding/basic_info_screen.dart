@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/mock_data.dart';
+import '../../core/constants/app_constants.dart';
 import '../../router/routes.dart';
 import '../../state/onboarding_state.dart';
 import '../../theme/text_styles.dart';
@@ -120,11 +120,11 @@ class _BasicInfoScreenState extends ConsumerState<BasicInfoScreen> {
                   flex: 10,
                   child: _DropdownBox(
                     label: 'Month',
-                    value: MockData.monthNames[b.month - 1],
+                    value: AppConstants.monthNames[b.month - 1],
                     onTap: () => _pickBirthday(
                       options: [for (var m = 1; m <= 12; m++) m],
                       selected: b.month,
-                      labelOf: (m) => MockData.monthNames[m - 1],
+                      labelOf: (m) => AppConstants.monthNames[m - 1],
                       apply: (m) => ctrl.setBirthday(month: m),
                     ),
                   ),
@@ -156,19 +156,19 @@ class _BasicInfoScreenState extends ConsumerState<BasicInfoScreen> {
         ),
         _ChipGroup(
           label: 'I am',
-          options: MockData.genderOptions,
+          options: AppConstants.genderOptions,
           isSelected: (o) => o == draft.gender,
           onTap: ctrl.setGender,
         ),
         _ChipGroup(
           label: 'I want to meet',
-          options: MockData.wantToMeetOptions,
+          options: AppConstants.wantToMeetOptions,
           isSelected: (o) => o == draft.wantToMeet,
           onTap: ctrl.setWantToMeet,
         ),
         _ChipGroup(
           label: 'Here for',
-          options: MockData.hereForOptions,
+          options: AppConstants.hereForOptions,
           isSelected: draft.hereFor.contains,
           onTap: ctrl.toggleHereFor,
         ),

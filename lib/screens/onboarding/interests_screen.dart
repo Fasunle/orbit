@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/mock_data.dart';
+import '../../core/constants/app_constants.dart';
 import '../../router/routes.dart';
 import '../../state/onboarding_state.dart';
 import '../../theme/text_styles.dart';
@@ -38,12 +38,12 @@ class _InterestsScreenState extends ConsumerState<InterestsScreen> {
     final ctrl = ref.read(onboardingProvider.notifier);
     final q = _query.trim().toLowerCase();
     final shown = [
-      for (final i in MockData.interests)
+      for (final i in AppConstants.interests)
         if (q.isEmpty || i.toLowerCase().contains(q)) i,
     ];
     final count = picked.length;
     final valid =
-        count >= MockData.minInterests && count <= MockData.maxInterests;
+        count >= AppConstants.minInterests && count <= AppConstants.maxInterests;
 
     return OrbitScreen(
       padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),

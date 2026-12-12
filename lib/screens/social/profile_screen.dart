@@ -1,8 +1,11 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../data/mock_data.dart';
+import '../../models/models.dart';
 import '../../router/routes.dart';
+import '../../state/data_providers.dart';
+import '../../widgets/common/async_view.dart';
 import '../../theme/text_styles.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common/kit.dart';
@@ -11,20 +14,34 @@ import '../../widgets/neon/neon.dart';
 import '../discover/discover_screen.dart';
 
 /// Screen 4 · Profile (Profile.dc.html): another person's full profile.
-class ProfileScreen extends StatefulWidget {
+class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key, this.personId});
   final String? personId;
 
   @override
-  State<ProfileScreen> createState() => _ProfileScreenState();
+  ConsumerState<ProfileScreen> createState() => _ProfileScreenState();
 }
 
-class _ProfileScreenState extends State<ProfileScreen> {
+class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   int _photo = 0;
 
   @override
   Widget build(BuildContext context) {
-    final p = MockData.personById(widget.personId);
+    final id = widget.personId ?? 'adaeze';
+    final async = ref.watch(personProvider(id));
+    final p = async.value;
+    if (p == null) {
+      return Scaffold(
+        backgroundColor: OrbitColors.bg,
+        body: SafeArea(
+          child: AsyncView(
+            value: async,
+            onRetry: () => ref.invalidate(personProvider(id)),
+            data: (_) => const SizedBox.shrink(),
+          ),
+        ),
+      );
+    }
     return Scaffold(
       backgroundColor: OrbitColors.bg,
       body: Column(

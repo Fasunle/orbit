@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../router/routes.dart';
 import '../../state/app_state.dart';
+import '../../state/data_providers.dart';
 import '../../theme/text_styles.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common/kit.dart';
@@ -94,7 +95,7 @@ class FiltersScreen extends ConsumerWidget {
         NeonButton(
           label: 'Show $count people',
           onPressed: () {
-            ref.read(deckProvider.notifier).reset();
+            ref.invalidate(deckProvider);
             context.go(Routes.matching);
           },
         ),

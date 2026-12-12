@@ -1,11 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../data/mock_data.dart';
+import 'session.dart';
 
-/// Coin balance shared by every screen that shows the gold chip.
+/// Coin balance shared by every screen that shows the gold chip. Starts
+/// from the signed-in profile; [set] applies balances the server returns.
 class CoinController extends Notifier<int> {
   @override
-  int build() => MockData.coinBalance;
+  int build() => ref.watch(
+        sessionProvider.select((s) => s.value?.user?.coinBalance ?? 0),
+      );
+
+  void set(int balance) => state = balance;
 
   /// Spends [amount]; returns false (and changes nothing) when short.
   bool spend(int amount) {
@@ -19,19 +24,6 @@ class CoinController extends Notifier<int> {
 
 final coinsProvider = NotifierProvider<CoinController, int>(
   CoinController.new,
-);
-
-/// Position in the Discover deck. Past the end means "no one left".
-class DeckController extends Notifier<int> {
-  @override
-  int build() => 0;
-
-  void next() => state++;
-  void reset() => state = 0;
-}
-
-final deckProvider = NotifierProvider<DeckController, int>(
-  DeckController.new,
 );
 
 /// Discovery filters (Filters.dc.html).

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../router/routes.dart';
 import '../../state/app_state.dart';
+import '../../state/data_providers.dart';
 import '../../theme/text_styles.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common/kit.dart';
@@ -92,7 +93,7 @@ class EmptyDiscoverScreen extends ConsumerWidget {
           onPressed: () {
             final f = ref.read(filtersProvider);
             ref.read(filtersProvider.notifier).update(f.copyWith(distanceKm: 30));
-            ref.read(deckProvider.notifier).reset();
+            ref.invalidate(deckProvider);
             context.go(Routes.matching);
           },
         ),

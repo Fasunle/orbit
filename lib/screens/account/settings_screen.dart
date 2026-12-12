@@ -2,8 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/config/app_config.dart';
 import '../../router/routes.dart';
 import '../../state/app_state.dart';
+import '../../state/onboarding_state.dart';
+import '../../state/session.dart';
 import '../../theme/text_styles.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common/kit.dart';
@@ -19,6 +22,11 @@ class SettingsScreen extends ConsumerWidget {
     final f = ref.watch(filtersProvider);
     final prefs = ref.watch(settingsProvider);
     final settings = ref.read(settingsProvider.notifier);
+    final user = ref.watch(sessionProvider).value?.user;
+    final draft = ref.watch(onboardingProvider);
+    final name = user?.firstName ?? draft.firstName;
+    final age = ageOn(draft.birthday, DateTime.now());
+    final devTools = ref.watch(appConfigProvider).showDevTools;
 
     return TabScreen(
       tab: OrbitTab.profile,
@@ -52,7 +60,10 @@ class SettingsScreen extends ConsumerWidget {
           child: Row(
             spacing: 14,
             children: [
-              const GlowAvatar(initial: 'K', size: 60),
+              GlowAvatar(
+                initial: name.isEmpty ? '?' : name[0],
+                size: 60,
+              ),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -62,7 +73,7 @@ class SettingsScreen extends ConsumerWidget {
                       spacing: 6,
                       children: [
                         Text(
-                          'Kemi, 29',
+                          '$name, $age',
                           style: OrbitText.display(
                             size: 18,
                             weight: FontWeight.w600,
@@ -199,7 +210,8 @@ class SettingsScreen extends ConsumerWidget {
               title: 'Log out',
               titleColor: OrbitColors.red,
               chevron: false,
-              onTap: () => context.go(Routes.welcome),
+              // The router sends people to Welcome once signed out.
+              onTap: () => ref.read(sessionProvider.notifier).signOut(),
             ),
             GroupRow(
               icon: Icons.delete_outline_rounded,
@@ -211,6 +223,17 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ],
         ),
+        if (devTools)
+          GroupCard(
+            children: [
+              GroupRow(
+                icon: Icons.developer_mode_rounded,
+                title: 'Developer · Screen gallery',
+                subtitle: 'Debug builds only',
+                onTap: () => context.push(Routes.gallery),
+              ),
+            ],
+          ),
       ],
     );
   }

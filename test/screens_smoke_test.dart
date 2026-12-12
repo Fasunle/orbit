@@ -40,9 +40,13 @@ void main() {
           child: const OrbitApp(),
         ),
       );
+      // Preview mode lifts the sign-in checks, as the dev gallery does.
+      container.read(devGalleryModeProvider.notifier).set(true);
       container.read(routerProvider).go(entry.route!);
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 500));
+      // Let mock repositories answer so the loaded state is built too.
+      await tester.pump(const Duration(milliseconds: 600));
 
       // Unmount so looping animations and timers stop before the test ends.
       await tester.pumpWidget(const SizedBox());
