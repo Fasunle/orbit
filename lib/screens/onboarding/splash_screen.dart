@@ -169,7 +169,7 @@ class _ProgressBar extends StatelessWidget {
           child: const DecoratedBox(
             decoration: BoxDecoration(
               gradient: OrbitGradients.action,
-              boxShadow: [BoxShadow(color: Color(0x80D61F73), blurRadius: 12)],
+              boxShadow: [BoxShadow(color: Color(0x805A32F0), blurRadius: 12)],
             ),
             child: SizedBox(height: 4),
           ),

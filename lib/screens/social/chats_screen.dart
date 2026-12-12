@@ -168,7 +168,7 @@ class _ChatsScreenState extends ConsumerState<ChatsScreen> {
                                 borderRadius: BorderRadius.circular(10),
                                 boxShadow: const [
                                   BoxShadow(
-                                    color: Color(0x80D61F73),
+                                    color: Color(0x805A32F0),
                                     blurRadius: 12,
                                   ),
                                 ],

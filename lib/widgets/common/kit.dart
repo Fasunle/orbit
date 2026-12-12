@@ -314,7 +314,7 @@ class NeonToggle extends StatelessWidget {
                 borderRadius: BorderRadius.circular(14),
                 boxShadow: value
                     ? const [
-                        BoxShadow(color: Color(0x80D61F73), blurRadius: 12),
+                        BoxShadow(color: Color(0x805A32F0), blurRadius: 12),
                       ]
                     : null,
               ),

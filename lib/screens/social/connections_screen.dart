@@ -267,7 +267,7 @@ class _CircleAction extends StatelessWidget {
             decoration: BoxDecoration(
               gradient: filled ? OrbitGradients.action : null,
               boxShadow: filled
-                  ? const [BoxShadow(color: Color(0x80D61F73), blurRadius: 12)]
+                  ? const [BoxShadow(color: Color(0x805A32F0), blurRadius: 12)]
                   : null,
             ),
             child: InkWell(
@@ -320,7 +320,7 @@ class Segmented extends StatelessWidget {
                       boxShadow: i == index
                           ? const [
                               BoxShadow(
-                                color: Color(0x80D61F73),
+                                color: Color(0x805A32F0),
                                 blurRadius: 12,
                               ),
                             ]

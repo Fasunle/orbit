@@ -46,10 +46,12 @@ abstract final class OrbitColors {
 
 /// Gradients used across the app.
 abstract final class OrbitGradients {
-  /// linear 90deg #6A3DF5 to #D61F73: primary buttons, active chips, toggles.
+  /// Active states (segments, toggles, badges, logo tile): the same deep
+  /// plasma as the primary button, so every "on" thing reads as one family.
   static const action = CssLinearGradient(
-    angle: 90,
-    colors: [OrbitColors.violet, OrbitColors.magenta],
+    angle: 100,
+    colors: plasma,
+    stops: [0, 0.55, 1],
   );
 
   /// Shimmer heading: cyan to #B06BFF to #FF4FA3 and back to cyan.
