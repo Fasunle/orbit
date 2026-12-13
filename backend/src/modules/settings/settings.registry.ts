@@ -53,6 +53,27 @@ export const SETTINGS = {
     default: 90,
     description: 'Min face match',
   },
+  'moderation.reject_confidence': {
+    schema: z.number().min(0).max(100),
+    default: 90,
+    description: 'Confidence at which explicit or violent content is rejected automatically',
+  },
+  'moderation.review_confidence': {
+    schema: z.number().min(0).max(100),
+    default: 60,
+    description: 'Confidence at which a photo goes to the human review queue',
+  },
+  'photos.min_live': {
+    schema: z.number().int().min(1),
+    default: 3,
+    description: 'Approved photos a live profile needs',
+  },
+  'photos.max': { schema: z.number().int().min(1).max(12), default: 6, description: 'Max profile photos' },
+  'photos.uploads_per_hour': {
+    schema: z.number().int().positive(),
+    default: 20,
+    description: 'Upload signatures a user may request per hour',
+  },
   'discovery.weights': {
     schema: z.object({ interests: z.number(), activity: z.number(), completeness: z.number() }),
     default: { interests: 0.5, activity: 0.3, completeness: 0.2 },

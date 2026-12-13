@@ -9,9 +9,11 @@ import { DatabaseModule } from './database/database.module';
 import { IntegrationsModule } from './integrations/integrations.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { HealthModule } from './modules/health/health.controller';
+import { PhotosModule } from './modules/photos/photos.module';
 import { ProfilesModule } from './modules/profiles/profiles.module';
 import { SettingsModule } from './modules/settings/settings.service';
 import { UsersModule } from './modules/users/users.module';
+import { QueueModule } from './queue/queue.module';
 import { RedisModule } from './redis/redis.module';
 
 @Module({
@@ -22,6 +24,7 @@ import { RedisModule } from './redis/redis.module';
     CryptoModule,
     DatabaseModule,
     RedisModule,
+    QueueModule,
     IntegrationsModule,
     SettingsModule,
     // features
@@ -29,6 +32,7 @@ import { RedisModule } from './redis/redis.module';
     AuthModule,
     UsersModule,
     ProfilesModule,
+    PhotosModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: AllExceptionsFilter }],
 })

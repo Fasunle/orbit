@@ -1,15 +1,15 @@
-import { type INestApplication, ValidationPipe, VersioningType } from '@nestjs/common';
+import { type INestApplication, VersioningType } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { Logger } from 'nestjs-pino';
 
-import { AppError } from './common/errors/app-error';
+import { AppValidationPipe } from './common/http/validation';
 import { AppConfig } from './config/app-config';
+import { setupOpenApi } from './docs/openapi';
 
 /**
- * Applies every cross-cutting HTTP concern. Shared by `main.ts` and e2e tests so the
- * app under test is configured exactly like production.
+ * Applies every cross-cutting HTTP concern. Shared by `main.ts` and integration tests so
+ * the app under test is configured exactly like production.
  */
 export function configureApp(app: NestExpressApplication): INestApplication {
   const config = app.get(AppConfig);
@@ -24,36 +24,14 @@ export function configureApp(app: NestExpressApplication): INestApplication {
     origin: config.get('CORS_ORIGINS').length > 0 ? config.get('CORS_ORIGINS') : false,
     credentials: true,
   });
-  // Raw body is kept for webhook signature checks; JSON is capped well below upload sizes
-  // (photos go straight to storage through signed URLs).
+  // Files never pass through the API (clients upload straight to Cloudinary), so JSON
+  // bodies stay small.
   app.useBodyParser('json', { limit: '100kb' });
   app.useBodyParser('urlencoded', { limit: '100kb', extended: false });
 
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-      transformOptions: { enableImplicitConversion: false },
-      exceptionFactory: (errors) =>
-        new AppError('VALIDATION_FAILED', 'Request validation failed', {
-          fields: errors.map((e) => ({ field: e.property, errors: Object.values(e.constraints ?? {}) })),
-        }),
-    }),
-  );
+  app.useGlobalPipes(new AppValidationPipe());
 
-  const doc = new DocumentBuilder()
-    .setTitle('ORBIT API')
-    .setDescription(
-      'Errors always use `{ "error": { "code", "message", "details" } }`. Coins are integers; money is in kobo.',
-    )
-    .setVersion('1')
-    .addBearerAuth()
-    .build();
-  SwaggerModule.setup('docs', app, () => SwaggerModule.createDocument(app, doc), {
-    jsonDocumentUrl: 'docs/openapi.json',
-  });
-
+  if (config.get('DOCS_ENABLED')) setupOpenApi(app);
   return app;
 }

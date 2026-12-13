@@ -43,6 +43,11 @@ export class SettingsService {
     this.cache = null;
   }
 
+  /** Drops the cache so the next read hits the database (after out-of-band changes). */
+  invalidate(): void {
+    this.cache = null;
+  }
+
   async all(): Promise<Record<SettingKey, unknown>> {
     const out = {} as Record<SettingKey, unknown>;
     for (const key of Object.keys(SETTINGS) as SettingKey[]) out[key] = await this.get(key);

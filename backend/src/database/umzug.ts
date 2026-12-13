@@ -21,7 +21,7 @@ interface MigrationModule {
  * Migrations live in `src/database/migrations` as `.ts` (run with tsx in dev) and are compiled
  * to `.js` in `dist` for production.
  */
-export function createMigrator(sequelize: Sequelize) {
+export function createMigrator(sequelize: Sequelize, opts: { silent?: boolean } = {}) {
   const ext = __filename.endsWith('.ts') ? 'ts' : 'js';
   const glob = path.join(__dirname, 'migrations', `*.${ext}`).replace(/\\/g, '/');
 
@@ -47,6 +47,6 @@ export function createMigrator(sequelize: Sequelize) {
     },
     context: sequelize,
     storage: new SequelizeStorage({ sequelize, tableName: 'schema_migrations' }),
-    logger: console,
+    logger: opts.silent ? undefined : console,
   });
 }

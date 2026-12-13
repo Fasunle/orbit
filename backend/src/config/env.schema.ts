@@ -1,9 +1,12 @@
 import { z } from 'zod';
 
-const bool = z
-  .enum(['true', 'false', '1', '0'])
-  .default('false')
-  .transform((v) => v === 'true' || v === '1');
+const flag = (fallback: boolean) =>
+  z
+    .enum(['true', 'false', '1', '0'])
+    .default(fallback ? 'true' : 'false')
+    .transform((v) => v === 'true' || v === '1');
+
+const bool = flag(false);
 
 const csv = z
   .string()
@@ -22,14 +25,19 @@ const key32 = z
 
 const provider = <T extends [string, ...string[]]>(values: T) => z.enum(values).default(values[0]);
 
+/** Placeholder used by the fake media provider; refused when talking to real Cloudinary. */
+export const DEV_CLOUDINARY_SECRET = 'orbit-dev-cloudinary-secret';
+
 export const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().default(3000),
-  LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
+  LOG_LEVEL: z.enum(['silent', 'fatal', 'error', 'warn', 'info', 'debug', 'trace']).default('info'),
   PUBLIC_BASE_URL: z.url().default('http://localhost:3000'),
   CORS_ORIGINS: csv,
   TRUST_PROXY: bool,
   SENTRY_DSN: z.string().optional(),
+  /** Serve Swagger UI at /docs and the spec at /docs/openapi.json. */
+  DOCS_ENABLED: flag(true),
 
   DATABASE_URL: z.string().min(1),
   DATABASE_POOL_MAX: z.coerce.number().int().positive().default(10),
@@ -85,13 +93,35 @@ export const envSchema = z.object({
   GOOGLE_CLIENT_IDS: csv,
   APPLE_CLIENT_IDS: csv,
 
-  STORAGE_PROVIDER: provider(['fake', 's3']),
-  S3_ENDPOINT: z.string().optional(),
-  S3_REGION: z.string().default('auto'),
-  S3_BUCKET: z.string().default('orbit-private'),
-  S3_ACCESS_KEY_ID: z.string().optional(),
-  S3_SECRET_ACCESS_KEY: z.string().optional(),
-  CDN_BASE_URL: z.string().optional(),
+  /**
+   * Media is uploaded by the client straight to Cloudinary with a server-issued signature.
+   * `fake` uses the same signing code with dev credentials but never calls Cloudinary.
+   */
+  MEDIA_PROVIDER: provider(['fake', 'cloudinary']),
+  CLOUDINARY_CLOUD_NAME: z.string().default('orbit-dev'),
+  CLOUDINARY_API_KEY: z.string().default('000000000000000'),
+  CLOUDINARY_API_SECRET: z.string().default(DEV_CLOUDINARY_SECRET),
+  /** Optional signed upload preset (size limits, incoming transformations) configured in Cloudinary. */
+  CLOUDINARY_UPLOAD_PRESET: z.string().optional(),
+  /** Root folder; assets go to `<folder>/<env>/users/<userId>/<kind>/<photoId>`. */
+  CLOUDINARY_FOLDER: z.string().default('orbit'),
+  /** Must match the account's API signature algorithm (Settings → Security). */
+  CLOUDINARY_SIGNATURE_ALGORITHM: z.enum(['sha1', 'sha256']).default('sha1'),
+  /** Seconds a signed upload stays usable before the client must ask again. */
+  MEDIA_UPLOAD_TTL_SECONDS: z.coerce
+    .number()
+    .int()
+    .positive()
+    .max(3600)
+    .default(30 * 60),
+  MEDIA_MAX_UPLOAD_BYTES: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(10 * 1024 * 1024),
+
+  /** Run background jobs in this process (set false on API-only instances). */
+  QUEUE_WORKERS_ENABLED: flag(true),
 
   FACE_PROVIDER: provider(['fake', 'rekognition']),
   PUSH_PROVIDER: provider(['fake', 'fcm']),
@@ -115,7 +145,11 @@ export function parseEnv(raw: Record<string, unknown>): Env {
   }
   const env = result.data;
   if (env.SMS_PROVIDER === 'termii' && !env.TERMII_API_KEY) throw new Error('TERMII_API_KEY is required');
-  if (env.NODE_ENV === 'production' && env.OTP_FAKE_CODE)
+  if (env.NODE_ENV === 'production' && env.OTP_FAKE_CODE) {
     throw new Error('OTP_FAKE_CODE is not allowed in production');
+  }
+  if (env.MEDIA_PROVIDER === 'cloudinary' && env.CLOUDINARY_API_SECRET === DEV_CLOUDINARY_SECRET) {
+    throw new Error('CLOUDINARY_API_SECRET must be set when MEDIA_PROVIDER=cloudinary');
+  }
   return env;
 }

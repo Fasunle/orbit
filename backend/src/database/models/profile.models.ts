@@ -91,14 +91,33 @@ export class Photo extends Model<InferAttributes<Photo>, InferCreationAttributes
   @Default('profile') @Column(DataType.TEXT) kind!: CreationOptional<PhotoKind>;
   @Default('pending') @Column(DataType.TEXT) status!: CreationOptional<PhotoStatus>;
   @Column(DataType.SMALLINT) position!: CreationOptional<number | null>;
-  @Column(DataType.TEXT) originalKey!: string;
-  @Column(DataType.TEXT) resizedKey!: CreationOptional<string | null>;
-  @Column(DataType.TEXT) thumbKey!: CreationOptional<string | null>;
-  @Column(DataType.TEXT) mimeType!: string;
+  @Default('cloudinary') @Column(DataType.TEXT) provider!: CreationOptional<'cloudinary'>;
+  /** Server-chosen Cloudinary public id, reserved before the client uploads. */
+  @Column(DataType.TEXT) publicId!: string;
+  /** Cloudinary version from the verified upload response; null until confirmed. */
+  @Column({
+    type: DataType.BIGINT,
+    get(this: Photo) {
+      const raw = this.getDataValue('version') as unknown;
+      return raw == null ? null : Number(raw);
+    },
+  })
+  override version!: CreationOptional<number | null>;
+  @Column(DataType.TEXT) assetId!: CreationOptional<string | null>;
+  @Column(DataType.TEXT) format!: CreationOptional<string | null>;
+  @Column(DataType.INTEGER) width!: CreationOptional<number | null>;
+  @Column(DataType.INTEGER) height!: CreationOptional<number | null>;
   @Column(DataType.INTEGER) sizeBytes!: CreationOptional<number | null>;
+  @Column(DataType.DATE) uploadExpiresAt!: CreationOptional<Date | null>;
   @Column(DataType.DATE) uploadedAt!: CreationOptional<Date | null>;
+  @Column(DataType.DATE) moderatedAt!: CreationOptional<Date | null>;
   @Column(DataType.BOOLEAN) hasFace!: CreationOptional<boolean | null>;
-  @Column(DataType.JSONB) moderationLabels!: CreationOptional<unknown>;
+  /** Raw labels from the moderation provider, kept for review and audit. */
+  @Column(DataType.JSONB) moderationLabels!: CreationOptional<Array<{
+    name: string;
+    parentName: string | null;
+    confidence: number;
+  }> | null>;
   @Column(DataType.TEXT) rejectionReason!: CreationOptional<string | null>;
   @ForeignKey(() => AdminUser) @Column(DataType.UUID) reviewedBy!: CreationOptional<string | null>;
   @Column(DataType.DATE) override deletedAt!: CreationOptional<Date | null>;

@@ -114,6 +114,11 @@ export class AuthResult {
   privacyVersion?: string;
 }
 
+export class PhoneLinkResponse {
+  @ApiProperty({ example: '+2348031234567', nullable: true })
+  phone!: string | null;
+}
+
 export class PhoneVerifyDto {
   @IsString()
   @Length(7, 20)

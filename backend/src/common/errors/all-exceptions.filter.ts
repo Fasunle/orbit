@@ -18,9 +18,27 @@ const STATUS_TO_CODE: Partial<Record<number, ErrorCode>> = {
   403: 'FORBIDDEN',
   404: 'NOT_FOUND',
   409: 'CONFLICT',
-  413: 'BAD_REQUEST',
+  413: 'PAYLOAD_TOO_LARGE',
+  415: 'BAD_REQUEST',
+  422: 'UPLOAD_INVALID',
   429: 'RATE_LIMITED',
 };
+
+/** Errors from body-parser and other `http-errors` users that are safe to show the client. */
+interface ExposedHttpError {
+  status: number;
+  expose: true;
+  message: string;
+}
+
+function isExposedHttpError(err: unknown): err is ExposedHttpError {
+  return (
+    typeof err === 'object' &&
+    err !== null &&
+    (err as { expose?: unknown }).expose === true &&
+    typeof (err as { status?: unknown }).status === 'number'
+  );
+}
 
 /** Maps every thrown error to `{ error: { code, message, details } }`. */
 @Catch()
@@ -57,6 +75,14 @@ export class AllExceptionsFilter implements ExceptionFilter {
         return { status, body: body('VALIDATION_FAILED', 'Request validation failed', { fields: message }) };
       }
       return { status, body: body(STATUS_TO_CODE[status] ?? 'INTERNAL', String(message)) };
+    }
+
+    // Malformed JSON (400), payload over the size limit (413), unsupported charset (415)...
+    if (isExposedHttpError(exception) && exception.status < 500) {
+      return {
+        status: exception.status,
+        body: body(STATUS_TO_CODE[exception.status] ?? 'BAD_REQUEST', exception.message),
+      };
     }
 
     return { status: HttpStatus.INTERNAL_SERVER_ERROR, body: body('INTERNAL', 'Something went wrong') };

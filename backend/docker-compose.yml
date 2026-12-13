@@ -1,5 +1,7 @@
 name: orbit
 
+# Local Postgres (PostGIS) and Redis. Media goes straight from clients to Cloudinary, so
+# there is no local object store; MEDIA_PROVIDER=fake needs no account at all.
 services:
   postgres:
     image: postgis/postgis:16-3.5
@@ -7,8 +9,12 @@ services:
       POSTGRES_USER: orbit
       POSTGRES_PASSWORD: orbit
       POSTGRES_DB: orbit
-    ports: ['5432:5432']
-    volumes: [pgdata:/var/lib/postgresql/data]
+    # Bound to localhost only: dev credentials must not be reachable from the network.
+    ports: ['127.0.0.1:5432:5432']
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      # Creates orbit_test for integration tests (runs on first start of an empty volume).
+      - ./docker/postgres/initdb/20-test-database.sql:/docker-entrypoint-initdb.d/20-test-database.sql:ro
     healthcheck:
       test: ['CMD-SHELL', 'pg_isready -U orbit -d orbit']
       interval: 5s
@@ -17,33 +23,13 @@ services:
   redis:
     image: redis:7-alpine
     command: ['redis-server', '--appendonly', 'yes']
-    ports: ['6379:6379']
+    ports: ['127.0.0.1:6379:6379']
     volumes: [redisdata:/data]
     healthcheck:
       test: ['CMD', 'redis-cli', 'ping']
       interval: 5s
       retries: 10
 
-  minio:
-    image: minio/minio:latest
-    command: server /data --console-address ":9001"
-    environment:
-      MINIO_ROOT_USER: orbit
-      MINIO_ROOT_PASSWORD: orbit-minio-secret
-    ports: ['9000:9000', '9001:9001']
-    volumes: [miniodata:/data]
-
-  minio-init:
-    image: minio/mc:latest
-    depends_on: [minio]
-    entrypoint: >
-      /bin/sh -c "
-      until mc alias set local http://minio:9000 orbit orbit-minio-secret; do sleep 1; done;
-      mc mb --ignore-existing local/orbit-private;
-      mc anonymous set none local/orbit-private;
-      "
-
 volumes:
   pgdata:
   redisdata:
-  miniodata:

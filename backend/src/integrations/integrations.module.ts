@@ -12,7 +12,7 @@ import {
   SocialIdentityProvider,
 } from './social/social-identity.provider';
 import { FakeSmsProvider, SmsProvider, TermiiSmsProvider } from './sms/sms.provider';
-import { FakeStorageProvider, StorageProvider } from './storage/storage.provider';
+import { CloudinaryMediaProvider, FakeMediaProvider, MediaProvider } from './media/media.provider';
 
 type EnvKey = { [K in keyof Env]-?: Env[K] extends string ? K : never }[keyof Env];
 
@@ -51,8 +51,11 @@ const providers: Provider[] = [
     fake: FakeSocialIdentityProvider,
     real: RealSocialIdentityProvider,
   }),
-  // Real S3, Rekognition, FCM, Paystack and MaxMind adapters land with milestones 3, 4 and 6.
-  ...select(StorageProvider, 'STORAGE_PROVIDER', { fake: FakeStorageProvider }),
+  ...select(MediaProvider, 'MEDIA_PROVIDER', {
+    fake: FakeMediaProvider,
+    cloudinary: CloudinaryMediaProvider,
+  }),
+  // Real Rekognition, FCM, Paystack and MaxMind adapters land with milestones 3, 4 and 6.
   ...select(FaceProvider, 'FACE_PROVIDER', { fake: FakeFaceProvider }),
   ...select(PushProvider, 'PUSH_PROVIDER', { fake: FakePushProvider }),
   ...select(PaystackProvider, 'PAYSTACK_PROVIDER', { fake: FakePaystackProvider }),
@@ -66,7 +69,7 @@ const providers: Provider[] = [
   exports: [
     SmsProvider,
     SocialIdentityProvider,
-    StorageProvider,
+    MediaProvider,
     FaceProvider,
     PushProvider,
     PaystackProvider,

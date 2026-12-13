@@ -7,11 +7,11 @@ export default tseslint.config(
   {
     ignores: [
       'dist/**',
+      'jest.config.js',
       'coverage/**',
       'node_modules/**',
       'eslint.config.mjs',
-      'jest.config.ts',
-      'test/jest-e2e.config.ts',
+      'test/support/*.js',
     ],
   },
   eslint.configs.recommended,
@@ -33,6 +33,8 @@ export default tseslint.config(
       '@typescript-eslint/no-unsafe-assignment': 'off',
       '@typescript-eslint/no-unsafe-member-access': 'off',
       '@typescript-eslint/no-unsafe-argument': 'off',
+      // supertest response bodies are `any` by design.
+      '@typescript-eslint/no-unsafe-call': 'off',
       '@typescript-eslint/unbound-method': 'off',
     },
   },
