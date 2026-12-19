@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { DEFAULT_TIME_ZONE, normalizeTimeZone } from '../common/time/time-zone';
+
 const flag = (fallback: boolean) =>
   z
     .enum(['true', 'false', '1', '0'])
@@ -38,6 +40,15 @@ export const envSchema = z.object({
   SENTRY_DSN: z.string().optional(),
   /** Serve Swagger UI at /docs and the spec at /docs/openapi.json. */
   DOCS_ENABLED: flag(true),
+  /** IANA zone used when a request or user has none (calendar logic only; storage is UTC). */
+  DEFAULT_TIME_ZONE: z
+    .string()
+    .default(DEFAULT_TIME_ZONE)
+    .transform((v, ctx) => {
+      const zone = normalizeTimeZone(v);
+      if (!zone) ctx.addIssue({ code: 'custom', message: 'must be an IANA time zone, e.g. Africa/Lagos' });
+      return zone ?? v;
+    }),
 
   DATABASE_URL: z.string().min(1),
   DATABASE_POOL_MAX: z.coerce.number().int().positive().default(10),
@@ -147,6 +158,10 @@ export function parseEnv(raw: Record<string, unknown>): Env {
   if (env.SMS_PROVIDER === 'termii' && !env.TERMII_API_KEY) throw new Error('TERMII_API_KEY is required');
   if (env.NODE_ENV === 'production' && env.OTP_FAKE_CODE) {
     throw new Error('OTP_FAKE_CODE is not allowed in production');
+  }
+  // The fake provider logs each SMS, OTP included; that must never reach production logs.
+  if (env.NODE_ENV === 'production' && env.SMS_PROVIDER === 'fake') {
+    throw new Error('SMS_PROVIDER=fake is not allowed in production');
   }
   if (env.MEDIA_PROVIDER === 'cloudinary' && env.CLOUDINARY_API_SECRET === DEV_CLOUDINARY_SECRET) {
     throw new Error('CLOUDINARY_API_SECRET must be set when MEDIA_PROVIDER=cloudinary');

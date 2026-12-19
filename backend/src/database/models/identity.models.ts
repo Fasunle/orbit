@@ -28,7 +28,10 @@ export class User extends Model<InferAttributes<User>, InferCreationAttributes<U
   @Column(DataType.TEXT) googleSub!: CreationOptional<string | null>;
   @Column(DataType.TEXT) appleSub!: CreationOptional<string | null>;
   @Default('pending') @Column(DataType.TEXT) status!: CreationOptional<UserStatus>;
+  /** Calendar date (`YYYY-MM-DD`), not an instant. */
   @Column(DataType.DATEONLY) dateOfBirth!: string;
+  /** IANA zone for this user's calendar logic (age, "today"). See src/common/time. */
+  @Default('Africa/Lagos') @Column(DataType.TEXT) timeZone!: CreationOptional<string>;
   @Column(DataType.TEXT) termsVersion!: string;
   @Column(DataType.DATE) termsAcceptedAt!: Date;
   @Column(DataType.TEXT) privacyVersion!: string;

@@ -5,6 +5,7 @@ import type { Sequelize } from 'sequelize-typescript';
 
 import { AppError } from '../../common/errors/app-error';
 import { CryptoService } from '../../common/crypto/crypto.service';
+import { TimeService } from '../../common/time/time.service';
 import {
   Interest,
   Photo,
@@ -14,7 +15,6 @@ import {
   User,
   UserInterest,
 } from '../../database/models';
-import { ageOn } from '../users/age';
 import { profileCompleteness } from './completeness';
 import type {
   InterestDto,
@@ -37,6 +37,7 @@ export class ProfilesService {
     @InjectModel(UserInterest) private readonly userInterests: typeof UserInterest,
     @InjectModel(Photo) private readonly photos: typeof Photo,
     private readonly crypto: CryptoService,
+    private readonly time: TimeService,
   ) {}
 
   async getMine(userId: string): Promise<ProfileResponse> {
@@ -180,7 +181,8 @@ export class ProfilesService {
       verified: user.verifiedAt !== null,
       firstName: p.firstName,
       dateOfBirth: user.dateOfBirth,
-      age: ageOn(user.dateOfBirth),
+      age: this.time.ageOf(user.dateOfBirth, user.timeZone),
+      timeZone: user.timeZone,
       sex: p.sex,
       seeking: p.seeking,
       intent: p.intent,

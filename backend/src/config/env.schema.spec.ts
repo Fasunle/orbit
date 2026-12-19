@@ -35,6 +35,13 @@ describe('parseEnv', () => {
     );
   });
 
+  it('forbids the logging fake SMS provider in production', () => {
+    expect(() => parseEnv({ ...base, NODE_ENV: 'production' })).toThrow(/SMS_PROVIDER=fake/);
+    expect(() =>
+      parseEnv({ ...base, NODE_ENV: 'production', SMS_PROVIDER: 'termii', TERMII_API_KEY: 'k' }),
+    ).not.toThrow(/SMS_PROVIDER/);
+  });
+
   it('requires Termii credentials when Termii is selected', () => {
     expect(() => parseEnv({ ...base, SMS_PROVIDER: 'termii' })).toThrow(/TERMII_API_KEY/);
   });

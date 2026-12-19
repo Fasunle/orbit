@@ -7,8 +7,10 @@ import type { Sequelize } from 'sequelize-typescript';
 
 import { AppError } from '../../common/errors/app-error';
 import { CryptoService } from '../../common/crypto/crypto.service';
+import type { LocalDate } from '../../common/time/time-zone';
+import { TimeService } from '../../common/time/time.service';
 import { Preference, Profile, ProfileSensitive, Referral, User, Wallet } from '../../database/models';
-import { ageOn, MIN_AGE } from './age';
+import { MIN_AGE } from './age';
 
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const RESTORE_WINDOW_MS = 30 * 86_400_000;
@@ -17,7 +19,9 @@ export interface NewAccount {
   phone?: string;
   google?: { sub: string; email: string | null };
   apple?: { sub: string; email: string | null };
-  dateOfBirth: string;
+  dateOfBirth: LocalDate;
+  /** The device's IANA zone, if it sent one; otherwise the default zone. */
+  timeZone?: string | null;
   termsVersion: string;
   privacyVersion: string;
   referralCode?: string;
@@ -33,6 +37,7 @@ export class UsersService {
     @InjectModel(User) private readonly users: typeof User,
     @InjectModel(Referral) private readonly referrals: typeof Referral,
     private readonly crypto: CryptoService,
+    private readonly time: TimeService,
   ) {}
 
   findById(id: string, transaction?: Transaction): Promise<User | null> {
@@ -58,7 +63,9 @@ export class UsersService {
    * transaction. Under-18s are refused before anything is written.
    */
   async createAccount(input: NewAccount): Promise<User> {
-    if (ageOn(input.dateOfBirth) < MIN_AGE)
+    // Age where the user is: an 18th birthday counts from local midnight, not UTC midnight.
+    const timeZone = this.time.zone(input.timeZone);
+    if (this.time.ageOf(input.dateOfBirth, timeZone) < MIN_AGE)
       throw new AppError('UNDERAGE', 'You must be 18 or older to use ORBIT');
 
     for (let attempt = 0; attempt < 5; attempt++) {
@@ -73,6 +80,7 @@ export class UsersService {
               appleSub: input.apple?.sub ?? null,
               email: input.google?.email ?? input.apple?.email ?? null,
               dateOfBirth: input.dateOfBirth,
+              timeZone,
               termsVersion: input.termsVersion,
               termsAcceptedAt: now,
               privacyVersion: input.privacyVersion,

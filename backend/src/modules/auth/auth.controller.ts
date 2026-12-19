@@ -11,6 +11,7 @@ import type { Request } from 'express';
 
 import { type AuthUser, CurrentUser, Public } from '../../common/auth/auth.decorators';
 import { requestMeta } from '../../common/http/request-context';
+import { RequestTimeZone } from '../../common/time/time-zone.http';
 import { ApiErrors, AUTHED } from '../../docs/error-response';
 import {
   AuthResult,
@@ -100,12 +101,17 @@ export class AuthController {
     summary: 'Create the account',
     description:
       'Uses the `signupToken` from OTP or social verification. Records acceptance of the current terms and ' +
-      'privacy policy. Under-18s are refused and no account is created.',
+      'privacy policy. Under-18s are refused and no account is created. Age is worked out in the zone sent ' +
+      'in `X-Time-Zone` (default Africa/Lagos), which becomes the account time zone.',
   })
   @ApiCreatedResponse({ type: AuthResult })
   @ApiErrors('INVALID_TOKEN', 'UNDERAGE', 'TERMS_NOT_ACCEPTED', 'CONFLICT')
-  signup(@Body() dto: SignupDto, @Req() req: Request): Promise<AuthResult> {
-    return this.auth.signup(dto, { deviceId: dto.deviceId, ...requestMeta(req) });
+  signup(
+    @Body() dto: SignupDto,
+    @Req() req: Request,
+    @RequestTimeZone() timeZone: string | null,
+  ): Promise<AuthResult> {
+    return this.auth.signup(dto, { deviceId: dto.deviceId, ...requestMeta(req) }, timeZone);
   }
 
   @Public()

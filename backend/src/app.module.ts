@@ -4,6 +4,7 @@ import { APP_FILTER } from '@nestjs/core';
 import { CryptoModule } from './common/crypto/crypto.service';
 import { AllExceptionsFilter } from './common/errors/all-exceptions.filter';
 import { LoggerModule } from './common/logging/logger.module';
+import { TimeModule } from './common/time/time.service';
 import { AppConfigModule } from './config/app-config.module';
 import { DatabaseModule } from './database/database.module';
 import { IntegrationsModule } from './integrations/integrations.module';
@@ -22,6 +23,7 @@ import { RedisModule } from './redis/redis.module';
     AppConfigModule,
     LoggerModule,
     CryptoModule,
+    TimeModule,
     DatabaseModule,
     RedisModule,
     QueueModule,

@@ -98,8 +98,12 @@ export class ProfileResponse {
   status!: string;
   verified!: boolean;
   firstName!: string | null;
+  /** Calendar date, `YYYY-MM-DD`. */
   dateOfBirth!: string;
+  /** Completed years, worked out in the user's time zone. */
   age!: number;
+  /** IANA zone the server uses for this user's calendar logic. Updated from `X-Time-Zone`. */
+  @ApiProperty({ example: 'Africa/Lagos' }) timeZone!: string;
   @ApiProperty({ enum: SEXES, nullable: true }) sex!: Sex | null;
   @ApiProperty({ enum: SEXES, isArray: true }) seeking!: Sex[];
   @ApiProperty({ enum: INTENTS, nullable: true }) intent!: Intent | null;

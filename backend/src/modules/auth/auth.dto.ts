@@ -1,5 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsISO8601, IsNotEmpty, IsOptional, IsString, Length, Matches, MaxLength } from 'class-validator';
+import { IsNotEmpty, IsOptional, IsString, Length, Matches, MaxLength } from 'class-validator';
+
+import { IsLocalDate } from '../../common/time/time-zone.http';
 
 export class OtpRequestDto {
   /** Phone number; local Nigerian formats are accepted and normalised to E.164. */
@@ -46,9 +48,9 @@ export class SignupDto extends DeviceFieldsDto {
   @IsNotEmpty()
   signupToken!: string;
 
-  @ApiProperty({ example: '1998-05-21' })
-  @IsISO8601({ strict: true })
-  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'dateOfBirth must be YYYY-MM-DD' })
+  /** Calendar date. Age is checked in the device's time zone (`X-Time-Zone`). */
+  @ApiProperty({ example: '1998-05-21', format: 'date' })
+  @IsLocalDate()
   dateOfBirth!: string;
 
   /** Version of the terms the user accepted; must equal the current version. */

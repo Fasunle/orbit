@@ -51,7 +51,7 @@ export class AuthService {
     );
   }
 
-  async signup(dto: SignupDto, ctx: SessionContext): Promise<AuthResult> {
+  async signup(dto: SignupDto, ctx: SessionContext, timeZone: string | null = null): Promise<AuthResult> {
     const claims = await this.tokens.verifySignupToken(dto.signupToken);
     if (dto.termsVersion !== this.config.get('CURRENT_TERMS_VERSION')) {
       throw new AppError('TERMS_NOT_ACCEPTED', 'Accept the current terms to continue', {
@@ -78,6 +78,7 @@ export class AuthService {
       google: claims.social?.provider === 'google' ? social : undefined,
       apple: claims.social?.provider === 'apple' ? social : undefined,
       dateOfBirth: dto.dateOfBirth,
+      timeZone,
       termsVersion: dto.termsVersion,
       privacyVersion: dto.privacyVersion,
       referralCode: dto.referralCode,
