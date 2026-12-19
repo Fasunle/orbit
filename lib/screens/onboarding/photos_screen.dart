@@ -2,11 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../models/models.dart';
 import '../../router/routes.dart';
-import '../../services/device_services.dart';
+import '../../state/auth_flow.dart';
+import '../../state/data_providers.dart';
 import '../../theme/css_gradient.dart';
 import '../../theme/text_styles.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/common/async_view.dart';
 import '../../widgets/common/kit.dart';
 import '../../widgets/common/onboarding_header.dart';
 import '../../widgets/common/orbit_screen.dart';
@@ -21,34 +24,33 @@ class PhotosScreen extends ConsumerStatefulWidget {
 }
 
 class _PhotosScreenState extends ConsumerState<PhotosScreen> {
-  static const _required = 3;
+  static const _required = requiredPhotoCount;
   static const _slots = 6;
-  static const _photoGradients = [
-    OrbitGradients.violetMagenta,
-    OrbitGradients.tealViolet,
-    OrbitGradients.magentaOrange,
-    OrbitGradients.goldMagenta,
-    OrbitGradients.tealViolet,
-    OrbitGradients.violetMagenta,
-  ];
 
-  int _count = 2;
   bool _picking = false;
 
-  Future<void> _add() async {
-    if (_picking || _count >= _slots) return;
+  Future<void> _add(int count) async {
+    if (_picking || count >= _slots) return;
     setState(() => _picking = true);
-    final ok = await ref.read(photoServiceProvider).pickPhoto();
-    if (!mounted) return;
-    setState(() {
-      _picking = false;
-      if (ok) _count++;
-    });
+    await runGuarded(
+      context,
+      () => ref.read(myPhotosProvider.notifier).add(),
+    );
+    if (mounted) setState(() => _picking = false);
   }
+
+  Future<void> _remove(String id) => runGuarded(
+        context,
+        () => ref.read(myPhotosProvider.notifier).remove(id),
+      );
 
   @override
   Widget build(BuildContext context) {
-    final missing = (_required - _count).clamp(0, _required);
+    final photos = ref.watch(myPhotosProvider);
+    final list = photos.value ?? const <ProfilePhoto>[];
+    final count = list.length;
+    final usable = list.where((p) => p.usable).length;
+    final missing = (_required - usable).clamp(0, _required);
     return OrbitScreen(
       padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
       gap: 18,
@@ -77,23 +79,27 @@ class _PhotosScreenState extends ConsumerState<PhotosScreen> {
             ),
           ],
         ),
-        SimpleGrid(
-          columns: 3,
-          aspectRatio: 3 / 4,
-          children: [
-            for (var i = 0; i < _slots; i++)
-              if (i < _count)
-                _Photo(
-                  initial: i.isEven ? 'A' : 'a',
-                  colors: _photoGradients[i],
-                  main: i == 0,
-                  onRemove: () => setState(() => _count--),
-                )
-              else if (i == _count)
-                _AddSlot(onTap: _add, busy: _picking)
-              else
-                _EmptySlot(onTap: _add),
-          ],
+        AsyncView(
+          value: photos,
+          expand: false,
+          onRetry: () => ref.invalidate(myPhotosProvider),
+          data: (_) => SimpleGrid(
+            columns: 3,
+            aspectRatio: 3 / 4,
+            children: [
+              for (var i = 0; i < _slots; i++)
+                if (i < count)
+                  PhotoTile(
+                    photo: list[i],
+                    index: i,
+                    onRemove: () => _remove(list[i].id),
+                  )
+                else if (i == count)
+                  _AddSlot(onTap: () => _add(count), busy: _picking)
+                else
+                  _EmptySlot(onTap: () => _add(count)),
+            ],
+          ),
         ),
         NeonCard(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -114,7 +120,7 @@ class _PhotosScreenState extends ConsumerState<PhotosScreen> {
                   spacing: 2,
                   children: [
                     Text(
-                      '${_count.clamp(0, _required)} of $_required required '
+                      '${usable.clamp(0, _required)} of $_required required '
                       'photos',
                       style: OrbitText.body(size: 13, weight: FontWeight.w600),
                     ),
@@ -137,38 +143,91 @@ class _PhotosScreenState extends ConsumerState<PhotosScreen> {
               ? 'Continue'
               : 'Add $missing more photo${missing == 1 ? '' : 's'} to '
                   'continue',
-          onPressed: missing == 0 ? () => context.push(Routes.selfie) : _add,
+          onPressed: missing == 0
+              ? () => context.push(Routes.selfie)
+              : _picking || !photos.hasValue
+                  ? null
+                  : () => _add(count),
         ),
       ],
     );
   }
 }
 
-class _Photo extends StatelessWidget {
-  const _Photo({
-    required this.initial,
-    required this.colors,
-    required this.main,
-    required this.onRemove,
+/// One of my photos: the signed thumbnail (or a gradient placeholder for
+/// mock photos), "MAIN" on the first, and its moderation state.
+class PhotoTile extends StatelessWidget {
+  const PhotoTile({
+    super.key,
+    required this.photo,
+    required this.index,
+    this.onRemove,
   });
 
-  final String initial;
-  final List<Color> colors;
-  final bool main;
-  final VoidCallback onRemove;
+  static const _gradients = [
+    OrbitGradients.violetMagenta,
+    OrbitGradients.tealViolet,
+    OrbitGradients.magentaOrange,
+    OrbitGradients.goldMagenta,
+  ];
+
+  final ProfilePhoto photo;
+  final int index;
+  final VoidCallback? onRemove;
 
   @override
   Widget build(BuildContext context) {
+    final main = index == 0;
+    final url = photo.thumbUrl ?? photo.displayUrl;
+    final status = switch (photo.status) {
+      PhotoStatus.pending || PhotoStatus.inReview => ('CHECKING', OrbitColors.bg),
+      PhotoStatus.rejected => ('REJECTED', OrbitColors.red),
+      PhotoStatus.approved => null,
+    };
     return Semantics(
-      label: main ? 'Main photo' : 'Photo',
+      label: [
+        main ? 'Main photo' : 'Photo',
+        if (photo.status == PhotoStatus.rejected)
+          'rejected${photo.rejectionReason == null ? '' : ': ${photo.rejectionReason}'}',
+      ].join(', '),
       child: Container(
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          gradient: CssLinearGradient(angle: 160, colors: colors),
+          gradient: CssLinearGradient(
+            angle: 160,
+            colors: _gradients[index % _gradients.length],
+          ),
           borderRadius: BorderRadius.circular(OrbitRadii.card),
         ),
         child: Stack(
+          fit: StackFit.expand,
           children: [
-            Center(child: Text(initial, style: OrbitText.display(size: 40))),
+            if (url != null)
+              Image.network(
+                url,
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              )
+            else
+              Center(
+                child: Text(
+                  index.isEven ? 'A' : 'a',
+                  style: OrbitText.display(size: 40),
+                ),
+              ),
+            if (photo.status == PhotoStatus.rejected)
+              const ColoredBox(color: Color(0x99050410)),
+            if (status != null)
+              Positioned(
+                left: 8,
+                top: 8,
+                child: TagPill(
+                  status.$1,
+                  height: 20,
+                  fontSize: 10,
+                  background: status.$2,
+                ),
+              ),
             if (main)
               const Positioned(
                 left: 8,
@@ -180,6 +239,7 @@ class _Photo extends StatelessWidget {
                   background: OrbitColors.bg,
                 ),
               ),
+            if (onRemove != null)
             Positioned(
               right: 0,
               top: 0,

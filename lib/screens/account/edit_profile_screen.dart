@@ -2,16 +2,22 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../data/profile_mapping.dart';
+import '../../data/repositories/profile_repository.dart';
+import '../../models/models.dart';
 import '../../router/routes.dart';
 import '../../state/app_state.dart';
+import '../../state/auth_flow.dart';
+import '../../state/data_providers.dart';
 import '../../state/onboarding_state.dart';
-import '../../theme/css_gradient.dart';
+import '../../state/session.dart';
 import '../../theme/text_styles.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common/kit.dart';
 import '../../widgets/common/orbit_screen.dart';
 import '../../widgets/common/select_chip.dart';
 import '../../widgets/neon/neon.dart';
+import '../onboarding/photos_screen.dart' show PhotoTile;
 
 /// Screen 11 · Edit profile (EditProfile.dc.html).
 class EditProfileScreen extends ConsumerStatefulWidget {
@@ -22,15 +28,11 @@ class EditProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
-  final _bio = TextEditingController(
-    text: 'Product designer who cooks too much jollof for one. Looking for '
-        'people to try new spots with.',
+  late final _bio = TextEditingController(
+    text: ref.read(sessionProvider).value?.user?.bio ?? '',
   );
-  final _photos = [
-    ('K', OrbitGradients.violetMagenta),
-    ('k', OrbitGradients.tealViolet),
-    ('k', OrbitGradients.magentaOrange),
-  ];
+  bool _saving = false;
+  bool _adding = false;
 
   @override
   void dispose() {
@@ -38,16 +40,42 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
     super.dispose();
   }
 
-  void _save() {
-    showOrbitToast(context, 'Profile saved');
-    goBack(context, Routes.settings);
+  Future<void> _save() async {
+    setState(() => _saving = true);
+    final ok = await runGuarded(context, () async {
+      await ref
+          .read(profileRepositoryProvider)
+          .updateProfile(bio: _bio.text.trim());
+      await ref.read(sessionProvider.notifier).reloadUser();
+    });
+    if (!mounted) return;
+    setState(() => _saving = false);
+    if (ok) {
+      showOrbitToast(context, 'Profile saved');
+      goBack(context, Routes.settings);
+    }
+  }
+
+  Future<void> _addPhoto() async {
+    setState(() => _adding = true);
+    await runGuarded(context, () => ref.read(myPhotosProvider.notifier).add());
+    if (mounted) setState(() => _adding = false);
+  }
+
+  Future<void> _toggle(String key) async {
+    final ok = await ref.read(settingsProvider.notifier).toggle(key);
+    if (!ok && mounted) {
+      showOrbitToast(context, "Couldn't save that. Try again.", error: true);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final interests = ref.watch(onboardingProvider).interests;
+    final user = ref.watch(sessionProvider).value?.user;
+    final interests =
+        user?.interests ?? ref.watch(onboardingProvider).interests.toList();
+    final photos = ref.watch(myPhotosProvider).value ?? const <ProfilePhoto>[];
     final prefs = ref.watch(settingsProvider);
-    final settings = ref.read(settingsProvider.notifier);
     return OrbitScreen(
       gap: 14,
       children: [
@@ -59,7 +87,7 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             color: OrbitColors.cyan,
             size: 14,
             weight: FontWeight.w600,
-            onPressed: _save,
+            onPressed: _saving ? null : _save,
           ),
         ),
         SizedBox(
@@ -67,8 +95,9 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           child: ReorderableListView(
             scrollDirection: Axis.horizontal,
             buildDefaultDragHandles: false,
-            onReorderItem: (from, to) => setState(
-              () => _photos.insert(to, _photos.removeAt(from)),
+            onReorderItem: (from, to) => runGuarded(
+              context,
+              () => ref.read(myPhotosProvider.notifier).move(from, to),
             ),
             footer: Padding(
               padding: const EdgeInsets.only(left: 8),
@@ -82,55 +111,28 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
                   ),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(OrbitRadii.card),
-                    onTap: () => setState(
-                      () => _photos.add(('k', OrbitGradients.goldMagenta)),
-                    ),
-                    child: const Icon(
-                      Icons.add_rounded,
-                      color: OrbitColors.cyan,
-                      semanticLabel: 'Add photo',
-                    ),
+                    onTap: _adding || photos.length >= 6 ? null : _addPhoto,
+                    child: _adding
+                        ? const Center(child: OrbitSpinner(size: 24))
+                        : const Icon(
+                            Icons.add_rounded,
+                            color: OrbitColors.cyan,
+                            semanticLabel: 'Add photo',
+                          ),
                   ),
                 ),
               ),
             ),
             children: [
-              for (var i = 0; i < _photos.length; i++)
+              for (var i = 0; i < photos.length; i++)
                 ReorderableDelayedDragStartListener(
-                  key: ValueKey('${_photos[i].$1}$i${_photos[i].$2.first}'),
+                  key: ValueKey(photos[i].id),
                   index: i,
                   child: Padding(
                     padding: EdgeInsets.only(left: i == 0 ? 0 : 8),
-                    child: Container(
+                    child: SizedBox(
                       width: 96,
-                      decoration: BoxDecoration(
-                        gradient: CssLinearGradient(
-                          angle: 160,
-                          colors: _photos[i].$2,
-                        ),
-                        borderRadius: BorderRadius.circular(OrbitRadii.card),
-                      ),
-                      child: Stack(
-                        children: [
-                          Center(
-                            child: Text(
-                              _photos[i].$1,
-                              style: OrbitText.display(size: 32),
-                            ),
-                          ),
-                          if (i == 0)
-                            const Positioned(
-                              left: 8,
-                              bottom: 8,
-                              child: TagPill(
-                                'MAIN',
-                                height: 20,
-                                fontSize: 10,
-                                background: OrbitColors.bg,
-                              ),
-                            ),
-                        ],
-                      ),
+                      child: PhotoTile(photo: photos[i], index: i),
                     ),
                   ),
                 ),
@@ -143,7 +145,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
             const Icon(Icons.pan_tool_alt_outlined, size: 14, color: OrbitColors.muted),
             Expanded(
               child: Text(
-                'Hold and drag to reorder. You need at least 3 photos.',
+                'Hold and drag to reorder. You need at least '
+                '$requiredPhotoCount photos.',
                 style: OrbitText.body(size: 12, color: OrbitColors.muted),
               ),
             ),
@@ -160,6 +163,8 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           decoration: InputDecoration(
             filled: true,
             fillColor: OrbitColors.surface1,
+            hintText: 'A line or two about you',
+            hintStyle: OrbitText.body(color: OrbitColors.muted),
             counterStyle: OrbitText.body(size: 11, color: OrbitColors.muted),
             contentPadding: const EdgeInsets.all(14),
             enabledBorder: OutlineInputBorder(
@@ -212,25 +217,30 @@ class _EditProfileScreenState extends ConsumerState<EditProfileScreen> {
           children: [
             GroupRow(
               icon: Icons.flag_outlined,
-              title: 'Nationality: Nigerian',
+              title: 'Nationality: '
+                  '${ProfileMapping.nationalityLabel(user?.nationality)}',
               trailing: NeonToggle(
                 value: prefs['showNationality'] ?? false,
                 semanticLabel: 'Show nationality',
-                onChanged: (_) => settings.toggle('showNationality'),
+                onChanged: (_) => _toggle('showNationality'),
               ),
             ),
             GroupRow(
               icon: Icons.church_outlined,
-              title: 'Religion: Christian',
+              title: 'Religion: '
+                  '${ProfileMapping.religionLabel(user?.religion)}',
               trailing: NeonToggle(
                 value: prefs['showReligion'] ?? false,
                 semanticLabel: 'Show religion',
-                onChanged: (_) => settings.toggle('showReligion'),
+                onChanged: (_) => _toggle('showReligion'),
               ),
             ),
           ],
         ),
-        NeonButton(label: 'Save', onPressed: _save),
+        NeonButton(
+          label: _saving ? 'Saving…' : 'Save',
+          onPressed: _saving ? null : _save,
+        ),
       ],
     );
   }

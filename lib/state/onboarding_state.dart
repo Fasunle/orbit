@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../core/config/app_config.dart';
 import '../core/constants/app_constants.dart';
 import '../data/mock_data.dart';
+import '../models/models.dart';
 
 /// What the person has entered during sign-up so far.
 class OnboardingDraft {
@@ -37,6 +39,14 @@ class OnboardingDraft {
         hereFor: hereFor ?? this.hereFor,
         interests: interests ?? this.interests,
       );
+
+  /// Everything the basics step needs before it can be saved.
+  bool basicsComplete(DateTime today) =>
+      firstName.trim().isNotEmpty &&
+      ageOn(birthday, today) >= 18 &&
+      gender.isNotEmpty &&
+      wantToMeet.isNotEmpty &&
+      hereFor.isNotEmpty;
 }
 
 /// Whole years between [birthday] and [today].
@@ -52,8 +62,12 @@ int ageOn(DateTime birthday, DateTime today) {
 int daysInMonth(int year, int month) => DateTime(year, month + 1, 0).day;
 
 class OnboardingController extends Notifier<OnboardingDraft> {
+  /// The session resets this on sign-out and calls [prefillFrom] on
+  /// sign-in, so the draft never depends on the session itself.
   @override
-  OnboardingDraft build() => OnboardingDraft(
+  OnboardingDraft build() {
+    if (ref.read(appConfigProvider).useMockBackend) {
+      return OnboardingDraft(
         firstName: MockData.firstName,
         birthday: DateTime(
           MockData.birthday.year,
@@ -64,6 +78,26 @@ class OnboardingController extends Notifier<OnboardingDraft> {
         wantToMeet: MockData.wantToMeet,
         hereFor: MockData.hereFor,
         interests: MockData.myInterests,
+      );
+    }
+
+    // Real accounts start blank.
+    final today = DateTime.now();
+    return OnboardingDraft(
+      firstName: '',
+      birthday: DateTime(today.year - 25, today.month, 1),
+      gender: '',
+      wantToMeet: '',
+      hereFor: const {},
+      interests: const {},
+    );
+  }
+
+  /// Fills blank fields from what the account already saved, for people
+  /// who return mid sign-up.
+  void prefillFrom(UserProfile user) => state = state.copyWith(
+        firstName: state.firstName.isEmpty ? user.firstName : null,
+        interests: state.interests.isEmpty ? {...user.interests} : null,
       );
 
   void setFirstName(String value) =>

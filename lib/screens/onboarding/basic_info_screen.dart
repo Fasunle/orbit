@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_constants.dart';
 import '../../router/routes.dart';
+import '../../state/auth_flow.dart';
 import '../../state/onboarding_state.dart';
+import '../../state/session.dart';
 import '../../theme/text_styles.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/common/onboarding_header.dart';
@@ -28,10 +30,25 @@ class _BasicInfoScreenState extends ConsumerState<BasicInfoScreen> {
     text: ref.read(onboardingProvider).firstName,
   );
 
+  bool _saving = false;
+
   @override
   void dispose() {
     _name.dispose();
     super.dispose();
+  }
+
+  /// Creates the account on first pass (the API checks the age), then saves
+  /// the basics to the profile.
+  Future<void> _continue() async {
+    setState(() => _saving = true);
+    final ok = await runGuarded(
+      context,
+      () => ref.read(sessionProvider.notifier).saveBasics(),
+    );
+    if (!mounted) return;
+    setState(() => _saving = false);
+    if (ok) context.push(Routes.interests);
   }
 
   Future<void> _pickBirthday({
@@ -174,8 +191,8 @@ class _BasicInfoScreenState extends ConsumerState<BasicInfoScreen> {
         ),
         const Spacer(),
         NeonButton(
-          label: 'Continue',
-          onPressed: () => context.push(Routes.interests),
+          label: _saving ? 'Saving…' : 'Continue',
+          onPressed: draft.basicsComplete(today) && !_saving ? _continue : null,
         ),
       ],
     );

@@ -1,4 +1,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The app talks to the ORBIT API and the media host. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+
     <application
         android:label="orbit"
         android:name="${applicationName}"

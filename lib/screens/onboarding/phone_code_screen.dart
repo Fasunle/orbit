@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/config/app_config.dart';
 import '../../core/constants/app_constants.dart';
 import '../../data/mock_data.dart';
 import '../../router/routes.dart';
@@ -26,7 +27,12 @@ class PhoneCodeScreen extends ConsumerStatefulWidget {
 class _PhoneCodeScreenState extends ConsumerState<PhoneCodeScreen> {
   static const _length = 6;
 
-  final _code = TextEditingController(text: MockData.otpPrefill);
+  late final _code = TextEditingController(
+    text: ref.read(appConfigProvider).useMockBackend ? MockData.otpPrefill : '',
+  );
+
+  /// Entered on Welcome. The fallback only matters in the dev gallery.
+  String get _phone => ref.read(signInPhoneProvider) ?? MockData.phoneNumber;
   final _focus = FocusNode();
   Timer? _timer;
   int _secondsLeft = AppConstants.resendSeconds;
@@ -50,7 +56,7 @@ class _PhoneCodeScreenState extends ConsumerState<PhoneCodeScreen> {
   Future<void> _resend() async {
     final ok = await runGuarded(
       context,
-      () => ref.read(authRepositoryProvider).sendCode(MockData.phoneNumber),
+      () => ref.read(authRepositoryProvider).sendCode(_phone),
     );
     if (ok) _startCountdown(60);
   }
@@ -60,7 +66,7 @@ class _PhoneCodeScreenState extends ConsumerState<PhoneCodeScreen> {
         ref,
         () => ref
             .read(authRepositoryProvider)
-            .verifyCode(MockData.phoneNumber, _code.text),
+            .verifyCode(_phone, _code.text),
       );
 
   @override
@@ -103,7 +109,7 @@ class _PhoneCodeScreenState extends ConsumerState<PhoneCodeScreen> {
               size: 30,
             ),
             Text(
-              'We sent a 6-digit code by SMS to ${MockData.maskedPhone}.',
+              'We sent a 6-digit code by SMS to ${maskPhone(_phone)}.',
               style: OrbitText.body(height: 1.5, color: OrbitColors.muted),
             ),
           ],
@@ -132,7 +138,10 @@ class _PhoneCodeScreenState extends ConsumerState<PhoneCodeScreen> {
           textAlign: TextAlign.center,
           style: OrbitText.body(size: 12, color: OrbitColors.muted),
         ),
-        NeonButton(label: 'Verify', onPressed: _verify),
+        NeonButton(
+          label: 'Verify',
+          onPressed: _code.text.length == _length ? _verify : null,
+        ),
       ],
     );
   }

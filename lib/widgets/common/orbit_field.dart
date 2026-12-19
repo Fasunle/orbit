@@ -74,6 +74,9 @@ class OrbitTextField extends StatefulWidget {
     this.autofillHints,
     this.textInputAction,
     this.semanticLabel,
+    this.keyboardType,
+    this.autofocus = false,
+    this.onSubmitted,
   });
 
   final TextEditingController controller;
@@ -90,6 +93,9 @@ class OrbitTextField extends StatefulWidget {
   final Iterable<String>? autofillHints;
   final TextInputAction? textInputAction;
   final String? semanticLabel;
+  final TextInputType? keyboardType;
+  final bool autofocus;
+  final ValueChanged<String>? onSubmitted;
 
   @override
   State<OrbitTextField> createState() => _OrbitTextFieldState();
@@ -123,6 +129,9 @@ class _OrbitTextFieldState extends State<OrbitTextField> {
       inputFormatters: widget.inputFormatters,
       autofillHints: widget.autofillHints,
       textInputAction: widget.textInputAction,
+      keyboardType: widget.keyboardType,
+      autofocus: widget.autofocus,
+      onSubmitted: widget.onSubmitted,
       decoration: InputDecoration.collapsed(
         hintText: widget.hint,
         hintStyle: style.copyWith(color: OrbitColors.muted),

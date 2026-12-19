@@ -272,7 +272,15 @@ class SettingsScreen extends ConsumerWidget {
                         NeonToggle(
                           value: prefs[key] ?? false,
                           semanticLabel: label,
-                          onChanged: (_) => ctrl.toggle(key),
+                          onChanged: (_) async {
+                            if (!await ctrl.toggle(key) && context.mounted) {
+                              showOrbitToast(
+                                context,
+                                "Couldn't save that. Try again.",
+                                error: true,
+                              );
+                            }
+                          },
                         ),
                       ],
                     ),

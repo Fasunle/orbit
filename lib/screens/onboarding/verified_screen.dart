@@ -122,7 +122,12 @@ class VerifiedScreen extends ConsumerWidget {
                     mainAxisSize: MainAxisSize.min,
                     spacing: 10,
                     children: [
-                      const Avatar('K', size: 36),
+                      Avatar(
+                        draft.firstName.isEmpty
+                            ? '?'
+                            : draft.firstName.characters.first,
+                        size: 36,
+                      ),
                       Text(
                         '${draft.firstName}, $age',
                         style: OrbitText.body(weight: FontWeight.w600),

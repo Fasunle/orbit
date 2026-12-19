@@ -3,10 +3,15 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../data/repositories/profile_repository.dart';
 import '../../router/routes.dart';
+import '../../state/auth_flow.dart';
+import '../../state/data_providers.dart';
 import '../../state/onboarding_state.dart';
+import '../../state/session.dart';
 import '../../theme/text_styles.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/common/async_view.dart';
 import '../../widgets/common/onboarding_header.dart';
 import '../../widgets/common/orbit_field.dart';
 import '../../widgets/common/orbit_icons.dart';
@@ -25,6 +30,22 @@ class InterestsScreen extends ConsumerStatefulWidget {
 class _InterestsScreenState extends ConsumerState<InterestsScreen> {
   final _search = TextEditingController();
   String _query = '';
+  bool _saving = false;
+
+  Future<void> _continue() async {
+    final catalog = ref.read(interestCatalogProvider).value;
+    if (catalog == null) return;
+    setState(() => _saving = true);
+    final ok = await runGuarded(context, () async {
+      await ref
+          .read(profileRepositoryProvider)
+          .saveInterests(ref.read(onboardingProvider).interests, catalog);
+      await ref.read(sessionProvider.notifier).reloadUser(keepOnboarding: true);
+    });
+    if (!mounted) return;
+    setState(() => _saving = false);
+    if (ok) context.push(Routes.photos);
+  }
 
   @override
   void dispose() {
@@ -36,11 +57,8 @@ class _InterestsScreenState extends ConsumerState<InterestsScreen> {
   Widget build(BuildContext context) {
     final picked = ref.watch(onboardingProvider).interests;
     final ctrl = ref.read(onboardingProvider.notifier);
+    final catalog = ref.watch(interestCatalogProvider);
     final q = _query.trim().toLowerCase();
-    final shown = [
-      for (final i in AppConstants.interests)
-        if (q.isEmpty || i.toLowerCase().contains(q)) i,
-    ];
     final count = picked.length;
     final valid =
         count >= AppConstants.minInterests && count <= AppConstants.maxInterests;
@@ -84,17 +102,23 @@ class _InterestsScreenState extends ConsumerState<InterestsScreen> {
           textInputAction: TextInputAction.search,
           onChanged: (v) => setState(() => _query = v),
         ),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final i in shown)
-              SelectChip(
-                label: i,
-                selected: picked.contains(i),
-                onTap: () => ctrl.toggleInterest(i),
-              ),
-          ],
+        AsyncView(
+          value: catalog,
+          expand: false,
+          onRetry: () => ref.invalidate(interestCatalogProvider),
+          data: (all) => Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final i in all)
+                if (q.isEmpty || i.name.toLowerCase().contains(q))
+                  SelectChip(
+                    label: i.emoji == null ? i.name : '${i.emoji} ${i.name}',
+                    selected: picked.contains(i.name),
+                    onTap: () => ctrl.toggleInterest(i.name),
+                  ),
+            ],
+          ),
         ),
         const Spacer(),
         Row(
@@ -123,8 +147,8 @@ class _InterestsScreenState extends ConsumerState<InterestsScreen> {
           ],
         ),
         NeonButton(
-          label: 'Continue',
-          onPressed: valid ? () => context.push(Routes.photos) : null,
+          label: _saving ? 'Saving…' : 'Continue',
+          onPressed: valid && catalog.hasValue && !_saving ? _continue : null,
         ),
       ],
     );

@@ -1,16 +1,18 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Build-time configuration, set with `--dart-define`:
+/// Build-time configuration, set with `--dart-define`. The base URL
+/// includes the API version:
 ///
 /// ```
-/// flutter run --dart-define=API_BASE_URL=https://api.orbit.example/v1
+/// # Local backend from the Android emulator (debug builds allow http):
+/// flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3000/v1
 /// flutter build apk --dart-define=API_BASE_URL=https://api.orbit.example/v1
 /// ```
 ///
-/// With no `API_BASE_URL` the app runs on the in-app mock backend, so every
-/// screen works before the API exists. Setting it switches every repository
-/// to the real HTTP implementation; no screen code changes.
+/// With no `API_BASE_URL` the app runs on the in-app mock backend (used by
+/// tests and the screen gallery). Setting it switches every repository to
+/// the real HTTP implementation; no screen code changes.
 class AppConfig {
   const AppConfig({
     required this.apiBaseUrl,

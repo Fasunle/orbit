@@ -2,7 +2,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:orbit/core/network/token_store.dart';
 import 'package:orbit/data/repositories/auth_repository.dart';
+import 'package:orbit/state/onboarding_state.dart';
 import 'package:orbit/main.dart';
 import 'package:orbit/models/models.dart';
 import 'package:orbit/router/router.dart';
@@ -72,6 +74,35 @@ void main() {
     expect(c.read(sessionProvider).value!.status, SessionStatus.signedOut);
   });
 
+  test('a new number signs up on the basics step', () async {
+    final tokens = InMemoryTokenStore();
+    final auth = _SignupAuth(tokens);
+    final c = ProviderContainer(
+      overrides: [
+        tokenStoreProvider.overrideWithValue(tokens),
+        authRepositoryProvider.overrideWithValue(auth),
+      ],
+    );
+    addTearDown(c.dispose);
+    await c.read(sessionProvider.future);
+
+    final session = c.read(sessionProvider.notifier);
+    await session.signedIn(await auth.verifyCode('0803', '123456'));
+    var s = c.read(sessionProvider).value!;
+    expect(s.status, SessionStatus.onboarding);
+    expect(s.user, isNull);
+    expect(s.pendingSignup!.signupToken, 'st');
+
+    c.read(onboardingProvider.notifier).setBirthday(year: 1998);
+    await session.saveBasics();
+    s = c.read(sessionProvider).value!;
+    expect(auth.signedUpWith, 'st');
+    expect(auth.birthday!.year, 1998);
+    expect(s.user, isNotNull);
+    expect(s.pendingSignup, isNull);
+    expect(s.status, SessionStatus.onboarding);
+  });
+
   testWidgets('cold start goes Splash to Welcome when signed out',
       (tester) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -100,4 +131,29 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
     c.dispose();
   });
+}
+
+/// Mock auth where the code belongs to a number with no account yet.
+class _SignupAuth extends MockAuthRepository {
+  _SignupAuth(super.tokens);
+
+  String? signedUpWith;
+  DateTime? birthday;
+
+  @override
+  Future<AuthResult> verifyCode(String phoneNumber, String code) async =>
+      const AuthResult.signupRequired(
+        PendingSignup(
+          signupToken: 'st',
+          termsVersion: 't1',
+          privacyVersion: 'p1',
+        ),
+      );
+
+  @override
+  Future<UserProfile> signup(PendingSignup pending, DateTime birthday) {
+    signedUpWith = pending.signupToken;
+    this.birthday = birthday;
+    return super.signup(pending, birthday);
+  }
 }

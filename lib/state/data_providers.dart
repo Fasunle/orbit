@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../data/repositories/chat_repository.dart';
 import '../data/repositories/connections_repository.dart';
 import '../data/repositories/discovery_repository.dart';
+import '../data/repositories/profile_repository.dart';
 import '../models/models.dart';
+import '../services/device_services.dart';
 import 'app_state.dart';
 
 /// Screen-facing data. Screens watch these and render loading, error and
@@ -106,4 +108,56 @@ final threadProvider = AsyncNotifierProvider.family<ThreadController,
 
 final icebreakersProvider = FutureProvider.family<List<String>, String>(
   (ref, personId) => ref.watch(chatRepositoryProvider).icebreakers(personId),
+);
+
+/// Interests people can pick (`GET /interests`).
+final interestCatalogProvider = FutureProvider<List<InterestOption>>(
+  (ref) => ref.watch(profileRepositoryProvider).interestCatalog(),
+);
+
+/// My profile photos, in display order (index 0 is the main photo).
+class MyPhotosController extends AsyncNotifier<List<ProfilePhoto>> {
+  ProfileRepository get _repo => ref.read(profileRepositoryProvider);
+
+  @override
+  Future<List<ProfilePhoto>> build() =>
+      ref.watch(profileRepositoryProvider).photos();
+
+  /// Opens the picker and uploads the choice. Returns false if the person
+  /// cancelled. Upload errors are thrown as `ApiException`.
+  Future<bool> add() async {
+    final picked = await ref.read(photoServiceProvider).pickPhoto();
+    if (picked == null) return false;
+    final photo = await _repo.uploadPhoto(picked);
+    state = AsyncData([...?state.value, photo]);
+    return true;
+  }
+
+  Future<void> remove(String id) async {
+    await _repo.deletePhoto(id);
+    state = AsyncData([
+      for (final p in state.value ?? const <ProfilePhoto>[])
+        if (p.id != id) p,
+    ]);
+  }
+
+  /// Moves the photo at [from] to [to] and saves the order.
+  Future<void> move(int from, int to) async {
+    final previous = state.value;
+    if (previous == null) return;
+    final next = [...previous];
+    next.insert(to, next.removeAt(from));
+    state = AsyncData(next);
+    try {
+      state = AsyncData(await _repo.reorderPhotos([for (final p in next) p.id]));
+    } catch (_) {
+      state = AsyncData(previous);
+      rethrow;
+    }
+  }
+}
+
+final myPhotosProvider =
+    AsyncNotifierProvider<MyPhotosController, List<ProfilePhoto>>(
+  MyPhotosController.new,
 );

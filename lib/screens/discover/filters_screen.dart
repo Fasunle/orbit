@@ -2,8 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/config/app_config.dart';
 import '../../router/routes.dart';
 import '../../state/app_state.dart';
+import '../../state/auth_flow.dart';
 import '../../state/data_providers.dart';
 import '../../theme/text_styles.dart';
 import '../../theme/tokens.dart';
@@ -20,7 +22,9 @@ class FiltersScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final f = ref.watch(filtersProvider);
     final ctrl = ref.read(filtersProvider.notifier);
-    // Mock count that reacts to the filters.
+    // The API has no match count yet; the mock backend shows a guess that
+    // reacts to the filters.
+    final mock = ref.watch(appConfigProvider).useMockBackend;
     final count = (f.maxAge - f.minAge) * 6 + f.distanceKm * 4 +
         f.lookingFor.length * 4;
 
@@ -93,8 +97,11 @@ class FiltersScreen extends ConsumerWidget {
         ),
         const Spacer(),
         NeonButton(
-          label: 'Show $count people',
-          onPressed: () {
+          label: mock ? 'Show $count people' : 'Show people',
+          onPressed: () async {
+            // Saved as the account's discovery preferences.
+            final ok = await runGuarded(context, ctrl.save);
+            if (!ok || !context.mounted) return;
             ref.invalidate(deckProvider);
             context.go(Routes.matching);
           },
